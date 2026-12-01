@@ -1874,10 +1874,6 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
         "color": "transparent",
         "size": "default",
       },
-      "pad": {
-        "horizontal": "12px",
-        "vertical": "5px",
-      },
       "round": "xsmall",
       "width": "auto",
     },
@@ -1917,7 +1913,6 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     "label": {
       "align": "start",
     },
-    "pad": "none",
     "toggle": {
       "background": "decorative-neutral",
       "color": "background-front",
@@ -2188,6 +2183,18 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     "margin": {
       "bottom": "none",
     },
+    "radioButton": {
+      "background": "transparent",
+      "border": {
+        "color": "transparent",
+      },
+      "hover": {
+        "background": "background-hover",
+        "border": {
+          "color": "transparent",
+        },
+      },
+    },
     "radioButtonGroup": {
       "background": "transparent",
       "border": {
@@ -2262,18 +2269,9 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     "container": {
       "border": {
         "color": "transparent",
-        "size": "default",
+        "size": "0px",
       },
-      "hover": {
-        "background": "background-hover",
-        "border": {
-          "color": "transparent",
-        },
-      },
-      "pad": {
-        "horizontal": "12px",
-        "vertical": "5px",
-      },
+      "extend": [Function],
       "round": "xsmall",
       "width": "auto",
     },

@@ -32,7 +32,7 @@ type FormTokens = {
     hpe: {
       radius: TokenFields<'full' | 'xxsmall'>;
       spacing: TokenFields<'6xsmall' | '4xsmall' | '3xsmall' | 'xsmall'>;
-      borderWidth: TokenFields<'small'>;
+      borderWidth: TokenFields<'none' | 'small'>;
       text: { medium: TokenFields<'fontSize'> };
     };
   };
@@ -204,6 +204,11 @@ type ControlProps = ThemeProps & {
   indeterminate?: boolean;
   toggle?: boolean;
 };
+type RadioButtonContainerProps = ThemeProps & {
+  disabled?: boolean;
+  focus?: boolean;
+  focusIndicator?: boolean;
+};
 type ErrorProps = ThemeProps & { error?: React.ReactNode };
 
 type ThemeSection<K extends keyof ThemeType> = NonNullable<ThemeType[K]>;
@@ -219,6 +224,11 @@ type ButtonStyle = ButtonKind & {
 type FormTheme = ThemeType & {
   checkBox: ThemeSection<'checkBox'> & {
     hover?: { border?: { width?: string } };
+  };
+  checkBoxGroup: ThemeSection<'checkBoxGroup'> & {
+    // Created issue to document container extend
+    // https://github.com/grommet/grommet/issues/8256
+    container?: BoxProps & { extend?: string };
   };
   fileInput: ThemeSection<'fileInput'> & {
     button?: ButtonStyle;
@@ -295,6 +305,33 @@ export const buildFormTheme = (
         .borderColor,
       props,
     );
+  const groupItemHover =
+    (role: 'group' | 'radiogroup') =>
+    ({ theme, disabledProp }: FormFieldProps) =>
+      !disabledProp
+        ? `
+          [role='${role}'] > label:not([disabled]):hover {
+            background-color: ${getThemeColor(
+              components.hpe.formField.default.input.group.item.hover
+                .background,
+              theme,
+            )};
+          }
+        `
+        : disabledGroupBorder({ theme, disabledProp });
+  const groupItemPadding = `padding: ${
+    components.hpe.formField.default.medium.input.group.item.paddingY
+  } ${components.hpe.formField.default.medium.input.group.item.paddingX};`;
+  const checkBoxGroupItemPadding = `
+    :where(& > label) {
+      ${groupItemPadding}
+    }
+  `;
+  const radioButtonGroupItemPadding = `
+    &[role='radiogroup'] > label {
+      ${groupItemPadding}
+    }
+  `;
 
   return {
     checkBox: {
@@ -304,12 +341,6 @@ export const buildFormTheme = (
             components.hpe.formField.default.input.group.item.rest.borderColor,
           size: components.hpe.formField.default.medium.input.group.item
             .borderWidth,
-        },
-        pad: {
-          horizontal:
-            components.hpe.formField.default.medium.input.group.item.paddingX,
-          vertical:
-            components.hpe.formField.default.medium.input.group.item.paddingY,
         },
         round:
           components.hpe.formField.default.medium.input.group.item.borderRadius,
@@ -359,7 +390,6 @@ export const buildFormTheme = (
       },
       gap: components.hpe.checkbox.default.medium.gapX,
       label: { align: 'start' },
-      pad: 'none',
       toggle: {
         background: components.hpe.switch.default.control.track.rest.background,
         color: components.hpe.switch.default.control.handle.rest.background,
@@ -415,14 +445,12 @@ export const buildFormTheme = (
             border-width: ${components.hpe.switch.default.medium.control.track.borderWidth};
             border-color: ${borderColor};
             background: ${background};
-            &:hover {
-              ${!disabled ? `background: ${hoverBackground};` : ''}
-            }
             ${
               // Match label hover and outrank Grommet's shared hover rule.
               !disabled
                 ? `label:hover input:not([disabled]) + && {
                     border-color: ${getThemeColor(hover.borderColor, theme)};
+                    background: ${hoverBackground};
                   }`
                 : ''
             }
@@ -431,7 +459,12 @@ export const buildFormTheme = (
       },
     },
     checkBoxGroup: {
-      container: { cssGap: true, gap: 'none', margin: 'none' },
+      container: {
+        cssGap: true,
+        gap: 'none',
+        margin: 'none',
+        extend: checkBoxGroupItemPadding,
+      },
     },
     dateInput: {
       container: {
@@ -634,12 +667,16 @@ export const buildFormTheme = (
               .paddingY,
         },
         container: {
-          extend: (props: FormFieldProps) =>
-            disabledBorder(
+          extend: (props: FormFieldProps) => `
+            :where(& > label) {
+              ${groupItemPadding}
+            }
+            ${disabledBorder(
               components.hpe.formField.default.input.group.item.disabled.rest
                 .borderColor,
               props,
-            ),
+            )}
+          `,
         },
         hover: {
           background:
@@ -667,18 +704,7 @@ export const buildFormTheme = (
               .paddingY,
         },
         container: {
-          extend: ({ theme, disabledProp }: FormFieldProps) =>
-            !disabledProp
-              ? `
-                [role='group'] > label:not([disabled]):hover {
-                  background-color: ${getThemeColor(
-                    components.hpe.formField.default.input.group.item.hover
-                      .background,
-                    theme,
-                  )};
-                }
-              `
-              : disabledGroupBorder({ theme, disabledProp }),
+          extend: groupItemHover('group'),
         },
         hover: {
           background:
@@ -687,6 +713,23 @@ export const buildFormTheme = (
           border: {
             color:
               components.hpe.formField.default.input.group.container.hover
+                .borderColor,
+          },
+        },
+      },
+      radioButton: {
+        background:
+          components.hpe.formField.default.input.group.item.rest.background,
+        border: {
+          color:
+            components.hpe.formField.default.input.group.item.rest.borderColor,
+        },
+        hover: {
+          background:
+            components.hpe.formField.default.input.group.item.hover.background,
+          border: {
+            color:
+              components.hpe.formField.default.input.group.item.hover
                 .borderColor,
           },
         },
@@ -706,7 +749,7 @@ export const buildFormTheme = (
             components.hpe.formField.default.medium.input.group.container
               .paddingY,
         },
-        container: { extend: disabledGroupBorder },
+        container: { extend: groupItemHover('radiogroup') },
         hover: {
           background:
             components.hpe.formField.default.input.group.container.hover
@@ -785,27 +828,24 @@ export const buildFormTheme = (
         border: {
           color:
             components.hpe.formField.default.input.group.item.rest.borderColor,
-          size: components.hpe.formField.default.medium.input.group.item
-            .borderWidth,
-        },
-        pad: {
-          horizontal:
-            components.hpe.formField.default.medium.input.group.item.paddingX,
-          vertical:
-            components.hpe.formField.default.medium.input.group.item.paddingY,
+          size: large.hpe.borderWidth.none,
         },
         round:
           components.hpe.formField.default.medium.input.group.item.borderRadius,
         width: 'auto',
-        hover: {
-          background:
-            components.hpe.formField.default.input.group.item.hover.background,
-          border: {
-            color:
-              components.hpe.formField.default.input.group.item.hover
-                .borderColor,
-          },
-        },
+        extend: ({
+          theme,
+          disabled,
+          focus,
+          focusIndicator,
+        }: RadioButtonContainerProps) =>
+          focus && !focusIndicator && !disabled
+            ? `background-color: ${getThemeColor(
+                components.hpe.formField.default.input.group.item.hover
+                  .background,
+                theme,
+              )};`
+            : '',
       },
       control: {
         background: {
@@ -866,6 +906,8 @@ export const buildFormTheme = (
     radioButtonGroup: {
       container: { cssGap: true, gap: 'none', margin: 'none' },
     },
+    // RadioButtonGroup renders a Box, so scope its item spacing at the Box level.
+    box: { extend: radioButtonGroupItemPadding },
     maskedInput: {
       container: {
         extend: ({ theme }: ThemeProps) => `
