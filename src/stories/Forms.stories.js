@@ -327,3 +327,19 @@ export default meta;
 export const Overview = {
   render: Template,
 };
+
+export const CheckBoxSpacing = {
+  render: () => (
+    <Box pad="medium" gap="medium">
+      <CheckBox label="Standalone checkbox" />
+      <CheckBox toggle label="Standalone toggle" />
+      <CheckBoxGroup options={['First option', 'Second option']} />
+      <FormField>
+        <CheckBox label="FormField checkbox" />
+      </FormField>
+      <FormField>
+        <CheckBoxGroup options={['First option', 'Second option']} />
+      </FormField>
+    </Box>
+  ),
+};

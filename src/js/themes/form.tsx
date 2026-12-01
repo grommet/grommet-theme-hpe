@@ -295,7 +295,6 @@ export const buildFormTheme = (
         .borderColor,
       props,
     );
-
   return {
     checkBox: {
       container: {
@@ -304,12 +303,6 @@ export const buildFormTheme = (
             components.hpe.formField.default.input.group.item.rest.borderColor,
           size: components.hpe.formField.default.medium.input.group.item
             .borderWidth,
-        },
-        pad: {
-          horizontal:
-            components.hpe.formField.default.medium.input.group.item.paddingX,
-          vertical:
-            components.hpe.formField.default.medium.input.group.item.paddingY,
         },
         round:
           components.hpe.formField.default.medium.input.group.item.borderRadius,
@@ -359,7 +352,6 @@ export const buildFormTheme = (
       },
       gap: components.hpe.checkbox.default.medium.gapX,
       label: { align: 'start' },
-      pad: 'none',
       toggle: {
         background: components.hpe.switch.default.control.track.rest.background,
         color: components.hpe.switch.default.control.handle.rest.background,
@@ -634,12 +626,21 @@ export const buildFormTheme = (
               .paddingY,
         },
         container: {
-          extend: (props: FormFieldProps) =>
-            disabledBorder(
-              components.hpe.formField.default.input.group.item.disabled.rest
-                .borderColor,
-              props,
-            ),
+          extend: (props: FormFieldProps) => {
+            const { paddingX, paddingY } =
+              components.hpe.formField.default.medium.input.group.item;
+            return `
+              :where(& > label) {
+                padding: ${dimensions.edgeSize[paddingY] || paddingY}
+                  ${dimensions.edgeSize[paddingX] || paddingX};
+              }
+              ${disabledBorder(
+                components.hpe.formField.default.input.group.item.disabled.rest
+                  .borderColor,
+                props,
+              )}
+            `;
+          },
         },
         hover: {
           background:
@@ -667,18 +668,29 @@ export const buildFormTheme = (
               .paddingY,
         },
         container: {
-          extend: ({ theme, disabledProp }: FormFieldProps) =>
-            !disabledProp
-              ? `
-                [role='group'] > label:not([disabled]):hover {
-                  background-color: ${getThemeColor(
-                    components.hpe.formField.default.input.group.item.hover
-                      .background,
-                    theme,
-                  )};
-                }
-              `
-              : disabledGroupBorder({ theme, disabledProp }),
+          extend: ({ theme, disabledProp }: FormFieldProps) => {
+            const { paddingX, paddingY } =
+              components.hpe.formField.default.medium.input.group.item;
+            return `
+              :where(& [role='group'] > label) {
+                padding: ${dimensions.edgeSize[paddingY] || paddingY}
+                  ${dimensions.edgeSize[paddingX] || paddingX};
+              }
+              ${
+                !disabledProp
+                  ? `
+                    [role='group'] > label:not([disabled]):hover {
+                      background-color: ${getThemeColor(
+                        components.hpe.formField.default.input.group.item.hover
+                          .background,
+                        theme,
+                      )};
+                    }
+                  `
+                  : disabledGroupBorder({ theme, disabledProp })
+              }
+            `;
+          },
         },
         hover: {
           background:

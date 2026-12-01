@@ -1874,10 +1874,6 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
         "color": "transparent",
         "size": "default",
       },
-      "pad": {
-        "horizontal": "12px",
-        "vertical": "5px",
-      },
       "round": "xsmall",
       "width": "auto",
     },
@@ -1917,7 +1913,6 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     "label": {
       "align": "start",
     },
-    "pad": "none",
     "toggle": {
       "background": "decorative-neutral",
       "color": "background-front",

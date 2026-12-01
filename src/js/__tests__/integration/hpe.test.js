@@ -6,6 +6,7 @@ import { renderToString } from 'react-dom/server.node';
 import {
   CheckBox,
   CheckBoxGroup,
+  Form,
   FormField,
   Grommet,
   RadioButtonGroup,
@@ -23,7 +24,7 @@ import {
   global as localGlobal,
   components as localComponents,
 } from 'hpe-design-tokens/grommet';
-import { buildTheme } from '../../themes/hpe';
+import { buildTheme, hpe } from '../../themes/hpe';
 
 describe('Structural and Contract Tests', () => {
   const tokens = {
@@ -40,6 +41,164 @@ describe('Structural and Contract Tests', () => {
 
   beforeAll(() => {
     theme = buildTheme(tokens, { 'v6-backwards-compatibility': false });
+  });
+
+  describe('CheckBox spacing', () => {
+    const renderLabels = (children) => {
+      const sheet = new ServerStyleSheet();
+      try {
+        const html = renderToString(
+          sheet.collectStyles(<Grommet theme={hpe}>{children}</Grommet>),
+        );
+        const document = new DOMParser().parseFromString(html, 'text/html');
+        return {
+          labels: Array.from(document.querySelectorAll('label')),
+          css: sheet.getStyleTags(),
+        };
+      } finally {
+        sheet.seal();
+      }
+    };
+
+    const stylesFor = (element, css) =>
+      Array.from(element.classList)
+        .map((name) => css.match(new RegExp(`\\.${name}\\{([^}]*)\\}`)))
+        .filter(Boolean)
+        .map((match) => match[1])
+        .join(' ');
+
+    const paddingFor = (label, css) => {
+      const { style } = label.ownerDocument.createElement('div');
+      style.cssText = stylesFor(label, css);
+      return ['Top', 'Right', 'Bottom', 'Left'].map(
+        (side) => style[`padding${side}`] || '0px',
+      );
+    };
+
+    const expectItemPadding = (label, css) => {
+      // :where() lets a checkbox's own padding override the item default.
+      const rule = css.match(/:where\(([^)]+)\)\{padding:5px 12px;\}/);
+      expect(rule).not.toBeNull();
+      expect(label.matches(rule[1])).toBe(true);
+    };
+
+    it.each([false, true])(
+      'keeps standalone checkbox padding at zero (toggle: %s)',
+      (toggle) => {
+        const {
+          labels: [label],
+          css,
+        } = renderLabels(<CheckBox label="Option" toggle={toggle} />);
+        expect(paddingFor(label, css)).toEqual(['0px', '0px', '0px', '0px']);
+        expect(stylesFor(label, css)).toContain(
+          'border:solid 1px rgba(0, 0, 0, 0)',
+        );
+      },
+    );
+
+    it('respects explicit standalone padding', () => {
+      const {
+        labels: [label],
+        css,
+      } = renderLabels(<CheckBox label="Option" pad="small" />);
+      expect(paddingFor(label, css)).toEqual(['16px', '16px', '16px', '16px']);
+    });
+
+    it.each([false, true])(
+      'preserves FormField checkbox padding (toggle: %s)',
+      (toggle) => {
+        const {
+          labels: [label],
+          css,
+        } = renderLabels(
+          <FormField>
+            <CheckBox label="Option" toggle={toggle} />
+          </FormField>,
+        );
+        ['top', 'right', 'bottom', 'left'].forEach((side) =>
+          expect(stylesFor(label, css)).toContain(`padding-${side}:0px`),
+        );
+        expectItemPadding(label, css);
+      },
+    );
+
+    it('retains explicit FormField checkbox padding', () => {
+      const {
+        labels: [label],
+        css,
+      } = renderLabels(
+        <FormField>
+          <CheckBox label="Option" pad="small" focusIndicator />
+        </FormField>,
+      );
+      expect(paddingFor(label, css)).toEqual(['16px', '16px', '16px', '16px']);
+      expectItemPadding(label, css);
+    });
+
+    it('preserves padding for a generated FormField checkbox', () => {
+      const {
+        labels: [label],
+        css,
+      } = renderLabels(
+        <Form>
+          <FormField name="option" component={CheckBox} label="Option" />
+        </Form>,
+      );
+      expectItemPadding(label, css);
+      expect(stylesFor(label, css)).not.toMatch(/padding(?:-[a-z]+)?:/);
+    });
+
+    it('preserves padding for a disabled FormField checkbox', () => {
+      const {
+        labels: [label],
+        css,
+      } = renderLabels(
+        <FormField disabled>
+          <CheckBox label="Option" disabled focusIndicator />
+        </FormField>,
+      );
+      expectItemPadding(label, css);
+      expect(stylesFor(label, css)).not.toMatch(/padding(?:-[a-z]+)?:/);
+    });
+
+    it('does not apply FormField padding to standalone group items', () => {
+      const {
+        labels: [first, second],
+        css,
+      } = renderLabels(
+        <CheckBoxGroup
+          options={['A', { label: 'B', value: 'B', pad: 'small' }]}
+        />,
+      );
+      expect(paddingFor(first, css)).toEqual(['0px', '0px', '0px', '0px']);
+      expect(paddingFor(second, css)).toEqual(['16px', '16px', '16px', '16px']);
+    });
+
+    it.each([false, true])(
+      'preserves FormField group item padding (disabled: %s)',
+      (disabled) => {
+        const {
+          labels: [first, second],
+          css,
+        } = renderLabels(
+          <FormField disabled={disabled}>
+            <CheckBoxGroup
+              disabled={disabled}
+              options={['A', { label: 'B', value: 'B', pad: 'small' }]}
+            />
+          </FormField>,
+        );
+        expectItemPadding(first, css);
+        expectItemPadding(second, css);
+        expect(stylesFor(first, css)).not.toMatch(/padding(?:-[a-z]+)?:/);
+        expect(paddingFor(second, css)).toEqual([
+          '16px',
+          '16px',
+          '16px',
+          '16px',
+        ]);
+      },
+    );
   });
 
   describe('Checkbox hover backgrounds', () => {
