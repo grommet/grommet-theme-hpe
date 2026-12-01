@@ -1,5 +1,13 @@
 # grommet-theme-hpe
 
+## 8.3.1
+
+### Patch Changes
+
+- 8bfd4ba: Keep standalone checkbox and radio button spacing unchanged while preserving group-item spacing.
+  Limit radio button container hover backgrounds to FormFields.
+  Apply toggle track hover backgrounds when hovering over the checkbox container.
+
 ## 8.3.0
 
 ### Minor Changes
