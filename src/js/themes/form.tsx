@@ -32,7 +32,7 @@ type FormTokens = {
     hpe: {
       radius: TokenFields<'full' | 'xxsmall'>;
       spacing: TokenFields<'6xsmall' | '4xsmall' | '3xsmall' | 'xsmall'>;
-      borderWidth: TokenFields<'small'>;
+      borderWidth: TokenFields<'none' | 'small'>;
       text: { medium: TokenFields<'fontSize'> };
     };
   };
@@ -718,6 +718,12 @@ export const buildFormTheme = (
         },
       },
       radioButton: {
+        background:
+          components.hpe.formField.default.input.group.item.rest.background,
+        border: {
+          color:
+            components.hpe.formField.default.input.group.item.rest.borderColor,
+        },
         hover: {
           background:
             components.hpe.formField.default.input.group.item.hover.background,
@@ -822,19 +828,11 @@ export const buildFormTheme = (
         border: {
           color:
             components.hpe.formField.default.input.group.item.rest.borderColor,
-          size: components.hpe.formField.default.medium.input.group.item
-            .borderWidth,
+          size: large.hpe.borderWidth.none,
         },
         round:
           components.hpe.formField.default.medium.input.group.item.borderRadius,
         width: 'auto',
-        hover: {
-          border: {
-            color:
-              components.hpe.formField.default.input.group.item.hover
-                .borderColor,
-          },
-        },
         extend: ({
           theme,
           disabled,
