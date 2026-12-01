@@ -1213,7 +1213,8 @@
   "box": {
     "border": {
       "offset": "3xsmall"
-    }
+    },
+    "extend": "\n    &[role='radiogroup'] > label {\n      padding: 5px 12px;\n    }\n  "
   },
   "button": {
     "intelligentPad": false,
@@ -2152,10 +2153,6 @@
         "color": "transparent",
         "size": "default"
       },
-      "pad": {
-        "horizontal": "12px",
-        "vertical": "5px"
-      },
       "round": "xsmall",
       "width": "auto"
     },
@@ -2199,7 +2196,6 @@
     "label": {
       "align": "start"
     },
-    "pad": "none",
     "toggle": {
       "background": "decorative-neutral",
       "color": "background-front",
@@ -2211,7 +2207,8 @@
     "container": {
       "cssGap": true,
       "gap": "none",
-      "margin": "none"
+      "margin": "none",
+      "extend": "\n    :where(& > label) {\n      padding: 5px 12px;\n    }\n  "
     }
   },
   "data": {
@@ -2759,6 +2756,18 @@
       "container": {},
       "hover": {
         "background": "transparent",
+        "border": {
+          "color": "transparent"
+        }
+      }
+    },
+    "radioButton": {
+      "background": "transparent",
+      "border": {
+        "color": "transparent"
+      },
+      "hover": {
+        "background": "background-hover",
         "border": {
           "color": "transparent"
         }
@@ -3748,20 +3757,10 @@
     "container": {
       "border": {
         "color": "transparent",
-        "size": "default"
-      },
-      "pad": {
-        "horizontal": "12px",
-        "vertical": "5px"
+        "size": "0px"
       },
       "round": "xsmall",
-      "width": "auto",
-      "hover": {
-        "background": "background-hover",
-        "border": {
-          "color": "transparent"
-        }
-      }
+      "width": "auto"
     },
     "control": {
       "background": {

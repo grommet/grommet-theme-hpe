@@ -26,19 +26,149 @@ describe('Structural and Contract Tests', function () {
       'v6-backwards-compatibility': false
     });
   });
-  describe('Checkbox hover backgrounds', function () {
-    var renderCheckbox = function renderCheckbox(formField, disabled) {
+  describe('Standalone control spacing', function () {
+    var render = function render(content) {
       var sheet = new _styledComponents.ServerStyleSheet();
-      var checkbox = /*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
+      try {
+        var html = (0, _server.renderToString)(sheet.collectStyles(/*#__PURE__*/_react["default"].createElement(_grommet.Grommet, {
+          theme: theme
+        }, content)));
+        return {
+          document: new DOMParser().parseFromString(html, 'text/html'),
+          css: sheet.getStyleTags()
+        };
+      } finally {
+        sheet.seal();
+      }
+    };
+    var stylesFor = function stylesFor(element, css) {
+      return Array.from(element.classList).flatMap(function (className) {
+        return css.match(new RegExp("\\." + className + "[^{}]*\\{[^}]*\\}", 'g')) || [];
+      }).join(' ');
+    };
+    var groupItemPadding = "padding:" + _grommet2.components.hpe.formField["default"].medium.input.group.item.paddingY + " " + _grommet2.components.hpe.formField["default"].medium.input.group.item.paddingX;
+    var expectItemRule = function expectItemRule(label, css) {
+      var rules = Array.from(css.matchAll(/:where\(([^)]+)\)\{(padding:[^;}]+);?\}/g));
+      expect(rules.some(function (_ref) {
+        var selector = _ref[1],
+          padding = _ref[2];
+        return label.matches(selector) && padding === groupItemPadding;
+      })).toBe(true);
+    };
+    it.each([['CheckBox', /*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
+      label: "Option"
+    })], ['RadioButton', /*#__PURE__*/_react["default"].createElement(_grommet.RadioButton, {
+      label: "Option"
+    })]])('%s does not apply group-item padding when standalone', function (_, control) {
+      var _render = render(control),
+        document = _render.document,
+        css = _render.css;
+      var label = document.querySelector('label');
+      expect(stylesFor(label, css)).not.toContain(groupItemPadding);
+    });
+    it.each([false, true])('keeps a standalone checkbox or toggle unpadded (toggle: %s)', function (toggle) {
+      var _render2 = render(/*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
+          label: "Option",
+          toggle: toggle
+        })),
+        document = _render2.document,
+        css = _render2.css;
+      expect(stylesFor(document.querySelector('label'), css)).not.toMatch(/padding(?:-[a-z]+)?:/);
+    });
+    it('does not apply group-item padding to a CheckBox inside FormField', function () {
+      var _render3 = render(/*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, /*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
+          label: "Option"
+        }))),
+        document = _render3.document,
+        css = _render3.css;
+      var label = document.querySelector('label');
+      expect(stylesFor(label, css)).not.toContain(groupItemPadding);
+    });
+    it.each([false, true])('provides a low-specificity fallback for FormField checkbox (toggle: %s)', function (toggle) {
+      var _render4 = render(/*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, /*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
+          label: "Option",
+          focusIndicator: true,
+          toggle: toggle
+        }))),
+        document = _render4.document,
+        css = _render4.css;
+      var label = document.querySelector('label');
+      expectItemRule(label, css);
+      expect(stylesFor(label, css)).not.toMatch(/padding(?:-[a-z]+)?:/);
+    });
+    it('provides a fallback for a generated FormField checkbox', function () {
+      var _render5 = render(/*#__PURE__*/_react["default"].createElement(_grommet.Form, null, /*#__PURE__*/_react["default"].createElement(_grommet.FormField, {
+          name: "option",
+          component: _grommet.CheckBox
+        }))),
+        document = _render5.document,
+        css = _render5.css;
+      expectItemRule(document.querySelector('input[type="checkbox"]').closest('label'), css);
+    });
+    it('lets explicit FormField checkbox padding override the fallback', function () {
+      var _render6 = render(/*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, /*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
+          label: "Option",
+          focusIndicator: true,
+          pad: "small"
+        }))),
+        document = _render6.document,
+        css = _render6.css;
+      var label = document.querySelector('label');
+      expectItemRule(label, css);
+      expect(stylesFor(label, css)).toContain('padding:16px');
+    });
+    it.each([false, true])('allows explicit checkbox group option padding (in FormField: %s)', function (inFormField) {
+      var group = /*#__PURE__*/_react["default"].createElement(_grommet.CheckBoxGroup, {
+        options: [{
+          label: 'Default',
+          value: 'default'
+        }, {
+          label: 'Padded',
+          value: 'padded',
+          pad: 'small'
+        }]
+      });
+      var _render7 = render(inFormField ? /*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, group) : group),
+        document = _render7.document,
+        css = _render7.css;
+      var _document$querySelect = document.querySelectorAll('[role="group"] > label'),
+        defaultLabel = _document$querySelect[0],
+        paddedLabel = _document$querySelect[1];
+      expectItemRule(defaultLabel, css);
+      expectItemRule(paddedLabel, css);
+      expect(stylesFor(defaultLabel, css)).not.toMatch(/padding(?:-[a-z]+)?:/);
+      expect(stylesFor(paddedLabel, css)).toContain('padding:16px');
+    });
+    it.each([['CheckBoxGroup', /*#__PURE__*/_react["default"].createElement(_grommet.CheckBoxGroup, {
+      options: ['Option']
+    }), '[role="group"]'], ['RadioButtonGroup', /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+      options: ['Option']
+    }), '[role="radiogroup"]']])('%s retains group-item padding', function (_, groupContent, selector) {
+      var _render8 = render(groupContent),
+        document = _render8.document,
+        css = _render8.css;
+      var group = document.querySelector(selector);
+      expect(stylesFor(group, css)).toContain(groupItemPadding);
+    });
+  });
+  describe('Control container hover backgrounds', function () {
+    var renderControl = function renderControl(Component, formField, disabled, _temp) {
+      var _ref2 = _temp === void 0 ? {} : _temp,
+        focus = _ref2.focus,
+        focusIndicator = _ref2.focusIndicator;
+      var sheet = new _styledComponents.ServerStyleSheet();
+      var control = /*#__PURE__*/_react["default"].createElement(Component, {
         label: "Option",
-        disabled: disabled
+        disabled: disabled,
+        focus: focus,
+        focusIndicator: focusIndicator
       });
       try {
         var html = (0, _server.renderToString)(sheet.collectStyles(/*#__PURE__*/_react["default"].createElement(_grommet.Grommet, {
           theme: theme
         }, formField ? /*#__PURE__*/_react["default"].createElement(_grommet.FormField, {
           disabled: disabled
-        }, checkbox) : checkbox)));
+        }, control) : control)));
         var document = new DOMParser().parseFromString(html, 'text/html');
         return {
           label: document.querySelector('label'),
@@ -55,23 +185,36 @@ describe('Structural and Contract Tests', function () {
         return match[1];
       }).join(' ');
     };
-    it('only applies the container hover background inside FormField', function () {
-      var standalone = renderCheckbox(false, false);
-      var field = renderCheckbox(true, false);
+    it.each([['CheckBox', _grommet.CheckBox], ['RadioButton', _grommet.RadioButton]])('%s only applies the container hover background inside FormField', function (_, Component) {
+      var standalone = renderControl(Component, false, false);
+      var field = renderControl(Component, true, false);
       var hoverColor = theme.global.colors[_grommet2.components.hpe.formField["default"].input.group.item.hover.background].light;
       expect(hoverStyles(standalone.label, standalone.css)).not.toContain('background-color');
       expect(hoverStyles(field.label, field.css)).not.toContain('background-color');
       expect(hoverStyles(field.label.parentElement, field.css)).toContain("background-color:" + hoverColor);
     });
-    it('does not apply the FormField hover background when disabled', function () {
-      var field = renderCheckbox(true, true);
+    it.each([['CheckBox', _grommet.CheckBox], ['RadioButton', _grommet.RadioButton]])('%s does not apply the FormField hover background when disabled', function (_, Component) {
+      var field = renderControl(Component, true, true);
       expect(hoverStyles(field.label.parentElement, field.css)).not.toContain('background-color');
     });
+    it('preserves the radio button focus background without a focus indicator', function () {
+      var focused = renderControl(_grommet.RadioButton, false, false, {
+        focus: true,
+        focusIndicator: false
+      });
+      var color = theme.global.colors[_grommet2.components.hpe.formField["default"].input.group.item.hover.background].light;
+      var labelStyles = Array.from(focused.label.classList).map(function (name) {
+        return focused.css.match(new RegExp("\\." + name + "\\{([^}]*)\\}"));
+      }).filter(Boolean).map(function (match) {
+        return match[1];
+      }).join(' ');
+      expect(labelStyles).toContain("background-color:" + color);
+    });
   });
-  describe('CheckBoxGroup item hover backgrounds', function () {
-    var renderGroup = function renderGroup(formField, disabled, mode) {
+  describe('Group item hover backgrounds', function () {
+    var renderGroup = function renderGroup(Component, formField, disabled, mode) {
       var sheet = new _styledComponents.ServerStyleSheet();
-      var group = /*#__PURE__*/_react["default"].createElement(_grommet.CheckBoxGroup, {
+      var group = /*#__PURE__*/_react["default"].createElement(Component, {
         options: [{
           label: 'Enabled',
           value: 'enabled'
@@ -96,16 +239,16 @@ describe('Structural and Contract Tests', function () {
         sheet.seal();
       }
     };
-    var itemHoverRule = function itemHoverRule(css) {
-      return css.match(/([^{}]+?\[role=["']?group["']?\]\s*>\s*label:not\(\[disabled\]\):hover)\s*\{([^}]*)\}/);
+    var itemHoverRule = function itemHoverRule(css, role) {
+      return css.match(new RegExp("([^{}]+?\\[role=[\"']?" + role + "[\"']?\\]\\s*>\\s*label:not\\(\\[disabled\\]\\):hover)\\s*\\{([^}]*)\\}"));
     };
-    it.each(['light', 'dark'])('highlights enabled FormField items using the %s token color', function (mode) {
-      var field = renderGroup(true, false, mode);
-      var standalone = renderGroup(false, false, mode);
-      var _field$document$query = field.document.querySelectorAll('[role="group"] > label'),
+    it.each([['CheckBoxGroup', _grommet.CheckBoxGroup, 'group', 'light'], ['CheckBoxGroup', _grommet.CheckBoxGroup, 'group', 'dark'], ['RadioButtonGroup', _grommet.RadioButtonGroup, 'radiogroup', 'light'], ['RadioButtonGroup', _grommet.RadioButtonGroup, 'radiogroup', 'dark']])('%s highlights enabled FormField items', function (_, Component, role, mode) {
+      var field = renderGroup(Component, true, false, mode);
+      var standalone = renderGroup(Component, false, false, mode);
+      var _field$document$query = field.document.querySelectorAll("[role=\"" + role + "\"] > label"),
         enabled = _field$document$query[0],
         disabled = _field$document$query[1];
-      var rule = itemHoverRule(field.css);
+      var rule = itemHoverRule(field.css, role);
       var token = _grommet2.components.hpe.formField["default"].input.group.item.hover.background;
       expect(rule).not.toBeNull();
       expect(rule[2]).toContain("background-color:" + theme.global.colors[token][mode]);
@@ -114,10 +257,15 @@ describe('Structural and Contract Tests', function () {
       var selector = rule[1].replace(/^.*\*\//, '').trim().replace(':hover', '[data-hover]');
       expect(enabled.matches(selector)).toBe(true);
       expect(disabled.matches(selector)).toBe(false);
-      expect(itemHoverRule(standalone.css)).toBeNull();
+      expect(itemHoverRule(standalone.css, role)).toBeNull();
+      var standaloneLabel = standalone.document.querySelector("[role=\"" + role + "\"] > label");
+      Array.from(standaloneLabel.classList).forEach(function (name) {
+        var hoverRule = standalone.css.match(new RegExp("\\." + name + ":hover\\{([^}]*)\\}"));
+        if (hoverRule) expect(hoverRule[1]).not.toContain('background-color');
+      });
     });
-    it('does not highlight items in a disabled FormField', function () {
-      expect(itemHoverRule(renderGroup(true, true, 'light').css)).toBeNull();
+    it.each([['CheckBoxGroup', _grommet.CheckBoxGroup, 'group'], ['RadioButtonGroup', _grommet.RadioButtonGroup, 'radiogroup']])('%s does not highlight items in a disabled FormField', function (_, Component, role) {
+      expect(itemHoverRule(renderGroup(Component, true, true, 'light').css, role)).toBeNull();
     });
   });
   describe('Disabled FormField borders', function () {
@@ -141,9 +289,9 @@ describe('Structural and Contract Tests', function () {
         sheet.seal();
       }
     };
-    var hasBorderOverride = function hasBorderOverride(_ref, color) {
-      var content = _ref.content,
-        css = _ref.css;
+    var hasBorderOverride = function hasBorderOverride(_ref3, color) {
+      var content = _ref3.content,
+        css = _ref3.css;
       return Array.from(content.classList).some(function (name) {
         return css.includes("." + name + "." + name + "{border-color:" + color + ";}");
       });
@@ -176,6 +324,40 @@ describe('Structural and Contract Tests', function () {
     });
   });
   describe('Toggle track', function () {
+    var renderToggle = function renderToggle(checked, disabled, mode, inFormField, reverse) {
+      var sheet = new _styledComponents.ServerStyleSheet();
+      var toggle = /*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
+        toggle: true,
+        label: "Option",
+        checked: checked,
+        disabled: disabled,
+        reverse: reverse,
+        onChange: function onChange() {}
+      });
+      try {
+        var html = (0, _server.renderToString)(sheet.collectStyles(/*#__PURE__*/_react["default"].createElement(_grommet.Grommet, {
+          theme: theme,
+          themeMode: mode
+        }, inFormField ? /*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, toggle) : toggle)));
+        return {
+          document: new DOMParser().parseFromString(html, 'text/html'),
+          css: sheet.getStyleTags()
+        };
+      } finally {
+        sheet.seal();
+      }
+    };
+    var trackHoverRule = function trackHoverRule(_ref4) {
+      var document = _ref4.document,
+        css = _ref4.css;
+      var label = document.querySelector('label');
+      var track = document.querySelector('input[type="checkbox"] + span');
+      label.setAttribute('data-hover', '');
+      return Array.from(css.matchAll(/([^{}]+label:hover input:not\(\[disabled\]\)\s*\+\s*[^{}]+)\{([^{}]*)\}/g)).find(function (_ref5) {
+        var selector = _ref5[1];
+        return track.matches(selector.replace(/^.*\*\//, '').trim().replace(':hover', '[data-hover]'));
+      });
+    };
     it('sets the track height independently of the shared checkbox size', function () {
       var track = _grommet2.components.hpe["switch"]["default"].medium.control.track;
       var customTheme = _extends({}, theme, {
@@ -206,6 +388,16 @@ describe('Structural and Contract Tests', function () {
         disabled: true,
         theme: theme
       })).not.toContain('label:hover');
+    });
+    it.each([[false, 'light', false, false], [true, 'light', false, true], [false, 'dark', true, true], [true, 'dark', true, false]])('applies track hover background to the hovered label (checked: %s, mode: %s, FormField: %s, reverse: %s)', function (checked, mode, inFormField, reverse) {
+      var rule = trackHoverRule(renderToggle(checked, false, mode, inFormField, reverse));
+      var track = _grommet2.components.hpe["switch"]["default"].control.track;
+      var token = (checked ? track.selected.hover : track.hover).background;
+      expect(rule).toBeDefined();
+      expect(rule[2]).toContain("background:" + theme.global.colors[token][mode]);
+    });
+    it.each([false, true])('does not apply track hover background when disabled (checked: %s)', function (checked) {
+      expect(trackHoverRule(renderToggle(checked, true, 'light', false, false))).toBeUndefined();
     });
   });
   describe('Critical property paths', function () {

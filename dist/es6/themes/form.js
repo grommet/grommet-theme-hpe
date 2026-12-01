@@ -57,16 +57,25 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
   var disabledGroupBorder = function disabledGroupBorder(props) {
     return disabledBorder(components.hpe.formField["default"].input.group.container.disabled.rest.borderColor, props);
   };
+  var groupItemHover = function groupItemHover(role) {
+    return function (_ref2) {
+      var theme = _ref2.theme,
+        disabledProp = _ref2.disabledProp;
+      return !disabledProp ? "\n          [role='" + role + "'] > label:not([disabled]):hover {\n            background-color: " + getThemeColor(components.hpe.formField["default"].input.group.item.hover.background, theme) + ";\n          }\n        " : disabledGroupBorder({
+        theme: theme,
+        disabledProp: disabledProp
+      });
+    };
+  };
+  var groupItemPadding = "padding: " + components.hpe.formField["default"].medium.input.group.item.paddingY + " " + components.hpe.formField["default"].medium.input.group.item.paddingX + ";";
+  var checkBoxGroupItemPadding = "\n    :where(& > label) {\n      " + groupItemPadding + "\n    }\n  ";
+  var radioButtonGroupItemPadding = "\n    &[role='radiogroup'] > label {\n      " + groupItemPadding + "\n    }\n  ";
   return {
     checkBox: {
       container: {
         border: {
           color: components.hpe.formField["default"].input.group.item.rest.borderColor,
           size: components.hpe.formField["default"].medium.input.group.item.borderWidth
-        },
-        pad: {
-          horizontal: components.hpe.formField["default"].medium.input.group.item.paddingX,
-          vertical: components.hpe.formField["default"].medium.input.group.item.paddingY
         },
         round: components.hpe.formField["default"].medium.input.group.item.borderRadius,
         width: 'auto'
@@ -111,27 +120,26 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
       label: {
         align: 'start'
       },
-      pad: 'none',
       toggle: {
         background: components.hpe["switch"]["default"].control.track.rest.background,
         color: components.hpe["switch"]["default"].control.handle.rest.background,
         size: components.hpe["switch"]["default"].medium.control.track.width,
         knob: {
-          extend: function extend(_ref2) {
+          extend: function extend(_ref3) {
             var _theme$global;
-            var theme = _ref2.theme,
-              checked = _ref2.checked,
-              disabled = _ref2.disabled;
+            var theme = _ref3.theme,
+              checked = _ref3.checked,
+              disabled = _ref3.disabled;
             var borderWidth = components.hpe["switch"]["default"].medium.control.handle.borderWidth;
             var insetHandle = dimensions.borderSize[borderWidth] || borderWidth;
             return "\n              box-shadow: " + ((_theme$global = theme.global) == null || (_theme$global = _theme$global.elevation) == null || (_theme$global = _theme$global[theme.dark ? 'dark' : 'light']) == null ? void 0 : _theme$global[components.hpe["switch"]["default"].control.handle.rest.boxShadow]) + ";\n              border: " + (dimensions.borderSize[borderWidth] || borderWidth) + " solid " + getThemeColor(disabled ? components.hpe["switch"]["default"].control.handle.disabled.rest.borderColor : components.hpe["switch"]["default"].control.handle.rest.borderColor, theme) + ";\n              width: " + components.hpe["switch"]["default"].medium.control.handle.width + ";\n              height: " + components.hpe["switch"]["default"].medium.control.handle.height + ";\n              top: " + insetHandle + ";\n              left: " + (!checked ? insetHandle : '25px') + ";\n          ";
           }
         },
         // applies to track around handle
-        extend: function extend(_ref3) {
-          var checked = _ref3.checked,
-            theme = _ref3.theme,
-            disabled = _ref3.disabled;
+        extend: function extend(_ref4) {
+          var checked = _ref4.checked,
+            theme = _ref4.theme,
+            disabled = _ref4.disabled;
           var track = components.hpe["switch"]["default"].control.track;
           var hover = checked ? track.selected.hover : track.hover;
           var hoverBackground = getThemeColor(hover.background, theme);
@@ -144,9 +152,9 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
             background = getThemeColor(track.disabled.rest.background, theme);
             borderColor = getThemeColor(components.hpe["switch"]["default"].control.handle.disabled.rest.borderColor, theme);
           }
-          return "\n            height: " + components.hpe["switch"]["default"].medium.control.track.height + ";\n            border-width: " + components.hpe["switch"]["default"].medium.control.track.borderWidth + ";\n            border-color: " + borderColor + ";\n            background: " + background + ";\n            &:hover {\n              " + (!disabled ? "background: " + hoverBackground + ";" : '') + "\n            }\n            " + (
+          return "\n            height: " + components.hpe["switch"]["default"].medium.control.track.height + ";\n            border-width: " + components.hpe["switch"]["default"].medium.control.track.borderWidth + ";\n            border-color: " + borderColor + ";\n            background: " + background + ";\n            " + (
           // Match label hover and outrank Grommet's shared hover rule.
-          !disabled ? "label:hover input:not([disabled]) + && {\n                    border-color: " + getThemeColor(hover.borderColor, theme) + ";\n                  }" : '') + "\n        ";
+          !disabled ? "label:hover input:not([disabled]) + && {\n                    border-color: " + getThemeColor(hover.borderColor, theme) + ";\n                    background: " + hoverBackground + ";\n                  }" : '') + "\n        ";
         }
       }
     },
@@ -154,7 +162,8 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
       container: {
         cssGap: true,
         gap: 'none',
-        margin: 'none'
+        margin: 'none',
+        extend: checkBoxGroupItemPadding
       }
     },
     dateInput: {
@@ -369,7 +378,7 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
         },
         container: {
           extend: function extend(props) {
-            return disabledBorder(components.hpe.formField["default"].input.group.item.disabled.rest.borderColor, props);
+            return "\n            :where(& > label) {\n              " + groupItemPadding + "\n            }\n            " + disabledBorder(components.hpe.formField["default"].input.group.item.disabled.rest.borderColor, props) + "\n          ";
           }
         },
         hover: {
@@ -389,19 +398,24 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
           vertical: components.hpe.formField["default"].medium.input.group.container.paddingY
         },
         container: {
-          extend: function extend(_ref4) {
-            var theme = _ref4.theme,
-              disabledProp = _ref4.disabledProp;
-            return !disabledProp ? "\n                [role='group'] > label:not([disabled]):hover {\n                  background-color: " + getThemeColor(components.hpe.formField["default"].input.group.item.hover.background, theme) + ";\n                }\n              " : disabledGroupBorder({
-              theme: theme,
-              disabledProp: disabledProp
-            });
-          }
+          extend: groupItemHover('group')
         },
         hover: {
           background: components.hpe.formField["default"].input.group.container.hover.background,
           border: {
             color: components.hpe.formField["default"].input.group.container.hover.borderColor
+          }
+        }
+      },
+      radioButton: {
+        background: components.hpe.formField["default"].input.group.item.rest.background,
+        border: {
+          color: components.hpe.formField["default"].input.group.item.rest.borderColor
+        },
+        hover: {
+          background: components.hpe.formField["default"].input.group.item.hover.background,
+          border: {
+            color: components.hpe.formField["default"].input.group.item.hover.borderColor
           }
         }
       },
@@ -415,7 +429,7 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
           vertical: components.hpe.formField["default"].medium.input.group.container.paddingY
         },
         container: {
-          extend: disabledGroupBorder
+          extend: groupItemHover('radiogroup')
         },
         hover: {
           background: components.hpe.formField["default"].input.group.container.hover.background,
@@ -481,19 +495,16 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
       container: {
         border: {
           color: components.hpe.formField["default"].input.group.item.rest.borderColor,
-          size: components.hpe.formField["default"].medium.input.group.item.borderWidth
-        },
-        pad: {
-          horizontal: components.hpe.formField["default"].medium.input.group.item.paddingX,
-          vertical: components.hpe.formField["default"].medium.input.group.item.paddingY
+          size: large.hpe.borderWidth.none
         },
         round: components.hpe.formField["default"].medium.input.group.item.borderRadius,
         width: 'auto',
-        hover: {
-          background: components.hpe.formField["default"].input.group.item.hover.background,
-          border: {
-            color: components.hpe.formField["default"].input.group.item.hover.borderColor
-          }
+        extend: function extend(_ref5) {
+          var theme = _ref5.theme,
+            disabled = _ref5.disabled,
+            focus = _ref5.focus,
+            focusIndicator = _ref5.focusIndicator;
+          return focus && !focusIndicator && !disabled ? "background-color: " + getThemeColor(components.hpe.formField["default"].input.group.item.hover.background, theme) + ";" : '';
         }
       },
       control: {
@@ -529,8 +540,8 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
         weight: components.hpe.radioButton["default"].label.rest.fontWeight
       },
       icons: {
-        circle: function circle(_ref5) {
-          var theme = _ref5.theme;
+        circle: function circle(_ref6) {
+          var theme = _ref6.theme;
           return /*#__PURE__*/React.createElement(Blank, {
             preserveAspectRatio: "xMidYMid meet",
             color: getThemeColor(components.hpe.radioButton["default"].control.selected.rest.iconColor, _extends({}, theme, {
@@ -552,10 +563,14 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
         margin: 'none'
       }
     },
+    // RadioButtonGroup renders a Box, so scope its item spacing at the Box level.
+    box: {
+      extend: radioButtonGroupItemPadding
+    },
     maskedInput: {
       container: {
-        extend: function extend(_ref6) {
-          var theme = _ref6.theme;
+        extend: function extend(_ref7) {
+          var theme = _ref7.theme;
           return "\n          svg {\n            fill: " + getThemeColor('text-strong', theme) + ";\n            stroke: " + getThemeColor('text-strong', theme) + ";\n          }\n        ";
         }
       }
@@ -575,8 +590,8 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
             dark: '#616161'
           }
         },
-        extend: function extend(_ref7) {
-          var theme = _ref7.theme;
+        extend: function extend(_ref8) {
+          var theme = _ref8.theme;
           return "\n        border-radius: " + large.hpe.radius.full + ";\n        // firefox only selector, since pseudo-element\n        // isn't supported\n        @-moz-document url-prefix() {\n          border: 1px solid " + getThemeColor('border-strong', theme) + ";\n        }";
         }
       },
@@ -592,9 +607,9 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
           }
         }
       },
-      extend: function extend(_ref8) {
-        var disabled = _ref8.disabled,
-          theme = _ref8.theme;
+      extend: function extend(_ref9) {
+        var disabled = _ref9.disabled,
+          theme = _ref9.theme;
         return "\n        &::before {\n          display: block;\n          position: absolute;\n          content: '';\n          width: " + primitives.hpe.base.dimension[100] + ";\n          height: " + primitives.hpe.base.dimension[100] + ";\n          border-radius: " + large.hpe.radius.full + ";\n          right: 0;\n          top: 50%;\n          transform: translateY(-50%);\n          background: " + getThemeColor(disabled ? 'background-disabled' : 'background-neutral-xstrong', theme) + ";\n        }\n    ";
       }
     },
@@ -640,8 +655,8 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
         }
       },
       control: {
-        extend: function extend(_ref9) {
-          var disabled = _ref9.disabled;
+        extend: function extend(_ref0) {
+          var disabled = _ref0.disabled;
           return css(_templateObject || (_templateObject = _taggedTemplateLiteralLoose(["\n          ", "\n\n          &[class*=\"SelectMultiple\"] [role=\"listbox\"] {\n            padding-block: ", ";\n            padding-inline: ", ";\n            & [role='option'] {\n              border-radius: ", ";\n            }\n          }\n        "])), disabled && "\n          opacity: 0.3;\n          input {\n            cursor: default;\n          }", components.hpe.select["default"].medium.drop.paddingY, components.hpe.select["default"].medium.drop.paddingX, dimensions.edgeSize[components.hpe.select["default"].medium.option.borderRadius] || components.hpe.select["default"].medium.option.borderRadius);
         }
       },
@@ -719,8 +734,8 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
     },
     textInput: {
       container: {
-        extend: function extend(_ref0) {
-          var theme = _ref0.theme;
+        extend: function extend(_ref1) {
+          var theme = _ref1.theme;
           return "\n          svg {\n            fill: " + getThemeColor('icon-strong', theme) + ";\n            stroke: " + getThemeColor('icon-strong', theme) + ";\n          }\n        ";
         }
       },
@@ -731,8 +746,8 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
         showPassword: View
       },
       suggestions: {
-        extend: function extend(_ref1) {
-          var theme = _ref1.theme;
+        extend: function extend(_ref10) {
+          var theme = _ref10.theme;
           return "\n          padding-block: " + components.hpe.select["default"].medium.drop.paddingY + ";\n          padding-inline: " + components.hpe.select["default"].medium.drop.paddingX + ";\n          gap: " + components.hpe.select["default"].medium.drop.gapY + ";\n          display: flex;\n          flex-direction: column;\n          [role=\"option\"]:hover {\n            background: " + getThemeColor(components.hpe.select["default"].option.hover.background, theme) + ";\n          }\n        ";
         }
       }
