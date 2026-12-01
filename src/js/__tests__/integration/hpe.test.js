@@ -6,8 +6,10 @@ import { renderToString } from 'react-dom/server.node';
 import {
   CheckBox,
   CheckBoxGroup,
+  Form,
   FormField,
   Grommet,
+  RadioButton,
   RadioButtonGroup,
   StarRating,
   TextInput,
@@ -42,18 +44,191 @@ describe('Structural and Contract Tests', () => {
     theme = buildTheme(tokens, { 'v6-backwards-compatibility': false });
   });
 
-  describe('Checkbox hover backgrounds', () => {
-    const renderCheckbox = (formField, disabled) => {
+  describe('Standalone control spacing', () => {
+    const render = (content) => {
       const sheet = new ServerStyleSheet();
-      const checkbox = <CheckBox label="Option" disabled={disabled} />;
+      try {
+        const html = renderToString(
+          sheet.collectStyles(<Grommet theme={theme}>{content}</Grommet>),
+        );
+        return {
+          document: new DOMParser().parseFromString(html, 'text/html'),
+          css: sheet.getStyleTags(),
+        };
+      } finally {
+        sheet.seal();
+      }
+    };
+
+    const stylesFor = (element, css) =>
+      Array.from(element.classList)
+        .flatMap(
+          (className) =>
+            css.match(new RegExp(`\\.${className}[^{}]*\\{[^}]*\\}`, 'g')) ||
+            [],
+        )
+        .join(' ');
+
+    const groupItemPadding = `padding:${
+      localComponents.hpe.formField.default.medium.input.group.item.paddingY
+    } ${
+      localComponents.hpe.formField.default.medium.input.group.item.paddingX
+    }`;
+
+    const expectItemRule = (label, css) => {
+      const rules = Array.from(
+        css.matchAll(/:where\(([^)]+)\)\{(padding:[^;}]+);?\}/g),
+      );
+      expect(
+        rules.some(
+          ([, selector, padding]) =>
+            label.matches(selector) && padding === groupItemPadding,
+        ),
+      ).toBe(true);
+    };
+
+    it.each([
+      ['CheckBox', <CheckBox label="Option" />],
+      ['RadioButton', <RadioButton label="Option" />],
+    ])('%s does not apply group-item padding when standalone', (_, control) => {
+      const { document, css } = render(control);
+      const label = document.querySelector('label');
+
+      expect(stylesFor(label, css)).not.toContain(groupItemPadding);
+    });
+
+    it.each([false, true])(
+      'keeps a standalone checkbox or toggle unpadded (toggle: %s)',
+      (toggle) => {
+        const { document, css } = render(
+          <CheckBox label="Option" toggle={toggle} />,
+        );
+        expect(stylesFor(document.querySelector('label'), css)).not.toMatch(
+          /padding(?:-[a-z]+)?:/,
+        );
+      },
+    );
+
+    it('does not apply group-item padding to a CheckBox inside FormField', () => {
+      const { document, css } = render(
+        <FormField>
+          <CheckBox label="Option" />
+        </FormField>,
+      );
+      const label = document.querySelector('label');
+
+      expect(stylesFor(label, css)).not.toContain(groupItemPadding);
+    });
+
+    it.each([false, true])(
+      'provides a low-specificity fallback for FormField checkbox (toggle: %s)',
+      (toggle) => {
+        const { document, css } = render(
+          <FormField>
+            <CheckBox label="Option" focusIndicator toggle={toggle} />
+          </FormField>,
+        );
+        const label = document.querySelector('label');
+
+        expectItemRule(label, css);
+        expect(stylesFor(label, css)).not.toMatch(/padding(?:-[a-z]+)?:/);
+      },
+    );
+
+    it('provides a fallback for a generated FormField checkbox', () => {
+      const { document, css } = render(
+        <Form>
+          <FormField name="option" component={CheckBox} />
+        </Form>,
+      );
+      expectItemRule(
+        document.querySelector('input[type="checkbox"]').closest('label'),
+        css,
+      );
+    });
+
+    it('lets explicit FormField checkbox padding override the fallback', () => {
+      const { document, css } = render(
+        <FormField>
+          <CheckBox label="Option" focusIndicator pad="small" />
+        </FormField>,
+      );
+      const label = document.querySelector('label');
+
+      expectItemRule(label, css);
+      expect(stylesFor(label, css)).toContain('padding:16px');
+    });
+
+    it.each([false, true])(
+      'allows explicit checkbox group option padding (in FormField: %s)',
+      (inFormField) => {
+        const group = (
+          <CheckBoxGroup
+            options={[
+              { label: 'Default', value: 'default' },
+              { label: 'Padded', value: 'padded', pad: 'small' },
+            ]}
+          />
+        );
+        const { document, css } = render(
+          inFormField ? <FormField>{group}</FormField> : group,
+        );
+        const [defaultLabel, paddedLabel] = document.querySelectorAll(
+          '[role="group"] > label',
+        );
+
+        expectItemRule(defaultLabel, css);
+        expectItemRule(paddedLabel, css);
+        expect(stylesFor(defaultLabel, css)).not.toMatch(
+          /padding(?:-[a-z]+)?:/,
+        );
+        expect(stylesFor(paddedLabel, css)).toContain('padding:16px');
+      },
+    );
+
+    it.each([
+      [
+        'CheckBoxGroup',
+        <CheckBoxGroup options={['Option']} />,
+        '[role="group"]',
+      ],
+      [
+        'RadioButtonGroup',
+        <RadioButtonGroup options={['Option']} />,
+        '[role="radiogroup"]',
+      ],
+    ])('%s retains group-item padding', (_, groupContent, selector) => {
+      const { document, css } = render(groupContent);
+      const group = document.querySelector(selector);
+
+      expect(stylesFor(group, css)).toContain(groupItemPadding);
+    });
+  });
+
+  describe('Control container hover backgrounds', () => {
+    const renderControl = (
+      Component,
+      formField,
+      disabled,
+      { focus, focusIndicator } = {},
+    ) => {
+      const sheet = new ServerStyleSheet();
+      const control = (
+        <Component
+          label="Option"
+          disabled={disabled}
+          focus={focus}
+          focusIndicator={focusIndicator}
+        />
+      );
       try {
         const html = renderToString(
           sheet.collectStyles(
             <Grommet theme={theme}>
               {formField ? (
-                <FormField disabled={disabled}>{checkbox}</FormField>
+                <FormField disabled={disabled}>{control}</FormField>
               ) : (
-                checkbox
+                control
               )}
             </Grommet>,
           ),
@@ -75,40 +250,71 @@ describe('Structural and Contract Tests', () => {
         .map((match) => match[1])
         .join(' ');
 
-    it('only applies the container hover background inside FormField', () => {
-      const standalone = renderCheckbox(false, false);
-      const field = renderCheckbox(true, false);
-      const hoverColor =
+    it.each([
+      ['CheckBox', CheckBox],
+      ['RadioButton', RadioButton],
+    ])(
+      '%s only applies the container hover background inside FormField',
+      (_, Component) => {
+        const standalone = renderControl(Component, false, false);
+        const field = renderControl(Component, true, false);
+        const hoverColor =
+          theme.global.colors[
+            localComponents.hpe.formField.default.input.group.item.hover
+              .background
+          ].light;
+
+        expect(hoverStyles(standalone.label, standalone.css)).not.toContain(
+          'background-color',
+        );
+        expect(hoverStyles(field.label, field.css)).not.toContain(
+          'background-color',
+        );
+        expect(hoverStyles(field.label.parentElement, field.css)).toContain(
+          `background-color:${hoverColor}`,
+        );
+      },
+    );
+
+    it.each([
+      ['CheckBox', CheckBox],
+      ['RadioButton', RadioButton],
+    ])(
+      '%s does not apply the FormField hover background when disabled',
+      (_, Component) => {
+        const field = renderControl(Component, true, true);
+
+        expect(hoverStyles(field.label.parentElement, field.css)).not.toContain(
+          'background-color',
+        );
+      },
+    );
+
+    it('preserves the radio button focus background without a focus indicator', () => {
+      const focused = renderControl(RadioButton, false, false, {
+        focus: true,
+        focusIndicator: false,
+      });
+      const color =
         theme.global.colors[
           localComponents.hpe.formField.default.input.group.item.hover
             .background
         ].light;
+      const labelStyles = Array.from(focused.label.classList)
+        .map((name) => focused.css.match(new RegExp(`\\.${name}\\{([^}]*)\\}`)))
+        .filter(Boolean)
+        .map((match) => match[1])
+        .join(' ');
 
-      expect(hoverStyles(standalone.label, standalone.css)).not.toContain(
-        'background-color',
-      );
-      expect(hoverStyles(field.label, field.css)).not.toContain(
-        'background-color',
-      );
-      expect(hoverStyles(field.label.parentElement, field.css)).toContain(
-        `background-color:${hoverColor}`,
-      );
-    });
-
-    it('does not apply the FormField hover background when disabled', () => {
-      const field = renderCheckbox(true, true);
-
-      expect(hoverStyles(field.label.parentElement, field.css)).not.toContain(
-        'background-color',
-      );
+      expect(labelStyles).toContain(`background-color:${color}`);
     });
   });
 
-  describe('CheckBoxGroup item hover backgrounds', () => {
-    const renderGroup = (formField, disabled, mode) => {
+  describe('Group item hover backgrounds', () => {
+    const renderGroup = (Component, formField, disabled, mode) => {
       const sheet = new ServerStyleSheet();
       const group = (
-        <CheckBoxGroup
+        <Component
           options={[
             { label: 'Enabled', value: 'enabled' },
             { label: 'Disabled', value: 'disabled', disabled: true },
@@ -136,43 +342,63 @@ describe('Structural and Contract Tests', () => {
       }
     };
 
-    const itemHoverRule = (css) =>
+    const itemHoverRule = (css, role) =>
       css.match(
-        /([^{}]+?\[role=["']?group["']?\]\s*>\s*label:not\(\[disabled\]\):hover)\s*\{([^}]*)\}/,
+        new RegExp(
+          `([^{}]+?\\[role=["']?${role}["']?\\]\\s*>\\s*label:not\\(\\[disabled\\]\\):hover)\\s*\\{([^}]*)\\}`,
+        ),
       );
 
-    it.each(['light', 'dark'])(
-      'highlights enabled FormField items using the %s token color',
-      (mode) => {
-        const field = renderGroup(true, false, mode);
-        const standalone = renderGroup(false, false, mode);
-        const [enabled, disabled] = field.document.querySelectorAll(
-          '[role="group"] > label',
-        );
-        const rule = itemHoverRule(field.css);
-        const token =
-          localComponents.hpe.formField.default.input.group.item.hover
-            .background;
+    it.each([
+      ['CheckBoxGroup', CheckBoxGroup, 'group', 'light'],
+      ['CheckBoxGroup', CheckBoxGroup, 'group', 'dark'],
+      ['RadioButtonGroup', RadioButtonGroup, 'radiogroup', 'light'],
+      ['RadioButtonGroup', RadioButtonGroup, 'radiogroup', 'dark'],
+    ])('%s highlights enabled FormField items', (_, Component, role, mode) => {
+      const field = renderGroup(Component, true, false, mode);
+      const standalone = renderGroup(Component, false, false, mode);
+      const [enabled, disabled] = field.document.querySelectorAll(
+        `[role="${role}"] > label`,
+      );
+      const rule = itemHoverRule(field.css, role);
+      const token =
+        localComponents.hpe.formField.default.input.group.item.hover.background;
 
-        expect(rule).not.toBeNull();
-        expect(rule[2]).toContain(
-          `background-color:${theme.global.colors[token][mode]}`,
+      expect(rule).not.toBeNull();
+      expect(rule[2]).toContain(
+        `background-color:${theme.global.colors[token][mode]}`,
+      );
+      enabled.setAttribute('data-hover', '');
+      disabled.setAttribute('data-hover', '');
+      const selector = rule[1]
+        .replace(/^.*\*\//, '')
+        .trim()
+        .replace(':hover', '[data-hover]');
+      expect(enabled.matches(selector)).toBe(true);
+      expect(disabled.matches(selector)).toBe(false);
+      expect(itemHoverRule(standalone.css, role)).toBeNull();
+      const standaloneLabel = standalone.document.querySelector(
+        `[role="${role}"] > label`,
+      );
+      Array.from(standaloneLabel.classList).forEach((name) => {
+        const hoverRule = standalone.css.match(
+          new RegExp(`\\.${name}:hover\\{([^}]*)\\}`),
         );
-        enabled.setAttribute('data-hover', '');
-        disabled.setAttribute('data-hover', '');
-        const selector = rule[1]
-          .replace(/^.*\*\//, '')
-          .trim()
-          .replace(':hover', '[data-hover]');
-        expect(enabled.matches(selector)).toBe(true);
-        expect(disabled.matches(selector)).toBe(false);
-        expect(itemHoverRule(standalone.css)).toBeNull();
+        if (hoverRule) expect(hoverRule[1]).not.toContain('background-color');
+      });
+    });
+
+    it.each([
+      ['CheckBoxGroup', CheckBoxGroup, 'group'],
+      ['RadioButtonGroup', RadioButtonGroup, 'radiogroup'],
+    ])(
+      '%s does not highlight items in a disabled FormField',
+      (_, Component, role) => {
+        expect(
+          itemHoverRule(renderGroup(Component, true, true, 'light').css, role),
+        ).toBeNull();
       },
     );
-
-    it('does not highlight items in a disabled FormField', () => {
-      expect(itemHoverRule(renderGroup(true, true, 'light').css)).toBeNull();
-    });
   });
 
   describe('Disabled FormField borders', () => {
@@ -254,6 +480,53 @@ describe('Structural and Contract Tests', () => {
   });
 
   describe('Toggle track', () => {
+    const renderToggle = (checked, disabled, mode, inFormField, reverse) => {
+      const sheet = new ServerStyleSheet();
+      const toggle = (
+        <CheckBox
+          toggle
+          label="Option"
+          checked={checked}
+          disabled={disabled}
+          reverse={reverse}
+          onChange={() => {}}
+        />
+      );
+      try {
+        const html = renderToString(
+          sheet.collectStyles(
+            <Grommet theme={theme} themeMode={mode}>
+              {inFormField ? <FormField>{toggle}</FormField> : toggle}
+            </Grommet>,
+          ),
+        );
+        return {
+          document: new DOMParser().parseFromString(html, 'text/html'),
+          css: sheet.getStyleTags(),
+        };
+      } finally {
+        sheet.seal();
+      }
+    };
+
+    const trackHoverRule = ({ document, css }) => {
+      const label = document.querySelector('label');
+      const track = document.querySelector('input[type="checkbox"] + span');
+      label.setAttribute('data-hover', '');
+      return Array.from(
+        css.matchAll(
+          /([^{}]+label:hover input:not\(\[disabled\]\)\s*\+\s*[^{}]+)\{([^{}]*)\}/g,
+        ),
+      ).find(([, selector]) =>
+        track.matches(
+          selector
+            .replace(/^.*\*\//, '')
+            .trim()
+            .replace(':hover', '[data-hover]'),
+        ),
+      );
+    };
+
     it('sets the track height independently of the shared checkbox size', () => {
       const { track } = localComponents.hpe.switch.default.medium.control;
       const customTheme = {
@@ -291,6 +564,36 @@ describe('Structural and Contract Tests', () => {
         theme.checkBox.toggle.extend({ disabled: true, theme }),
       ).not.toContain('label:hover');
     });
+
+    it.each([
+      [false, 'light', false, false],
+      [true, 'light', false, true],
+      [false, 'dark', true, true],
+      [true, 'dark', true, false],
+    ])(
+      'applies track hover background to the hovered label (checked: %s, mode: %s, FormField: %s, reverse: %s)',
+      (checked, mode, inFormField, reverse) => {
+        const rule = trackHoverRule(
+          renderToggle(checked, false, mode, inFormField, reverse),
+        );
+        const { track } = localComponents.hpe.switch.default.control;
+        const token = (checked ? track.selected.hover : track.hover).background;
+
+        expect(rule).toBeDefined();
+        expect(rule[2]).toContain(
+          `background:${theme.global.colors[token][mode]}`,
+        );
+      },
+    );
+
+    it.each([false, true])(
+      'does not apply track hover background when disabled (checked: %s)',
+      (checked) => {
+        expect(
+          trackHoverRule(renderToggle(checked, true, 'light', false, false)),
+        ).toBeUndefined();
+      },
+    );
   });
 
   describe('Critical property paths', () => {

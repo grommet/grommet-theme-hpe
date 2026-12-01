@@ -178,7 +178,7 @@ const buildTheme = (tokens, flags) => {
     accordion: navigationTheme.accordion,
     anchor: typography.anchor,
     avatar: contentTheme.avatar,
-    box: miscTheme.box,
+    box: { ...miscTheme.box, ...formTheme.box },
     button: {
       intelligentPad: false,
       color: components.hpe.button.default.rest.textColor,
