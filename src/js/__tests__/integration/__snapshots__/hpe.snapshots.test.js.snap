@@ -2184,6 +2184,10 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
       "bottom": "none",
     },
     "radioButton": {
+      "background": "transparent",
+      "border": {
+        "color": "transparent",
+      },
       "hover": {
         "background": "background-hover",
         "border": {
@@ -2265,14 +2269,9 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     "container": {
       "border": {
         "color": "transparent",
-        "size": "default",
+        "size": "0px",
       },
       "extend": [Function],
-      "hover": {
-        "border": {
-          "color": "transparent",
-        },
-      },
       "round": "xsmall",
       "width": "auto",
     },
