@@ -75,17 +75,18 @@ describe('Structural and Contract Tests', () => {
       localComponents.hpe.formField.default.medium.input.group.item.paddingX
     }`;
 
-    const expectItemRule = (label, css) => {
+    const hasItemRule = (label, css) => {
       const rules = Array.from(
         css.matchAll(/:where\(([^)]+)\)\{(padding:[^;}]+);?\}/g),
       );
-      expect(
-        rules.some(
-          ([, selector, padding]) =>
-            label.matches(selector) && padding === groupItemPadding,
-        ),
-      ).toBe(true);
+      return rules.some(
+        ([, selector, padding]) =>
+          label.matches(selector) && padding === groupItemPadding,
+      );
     };
+
+    const expectItemRule = (label, css) =>
+      expect(hasItemRule(label, css)).toBe(true);
 
     it.each([
       ['CheckBox', <CheckBox label="Option" />],
@@ -186,22 +187,119 @@ describe('Structural and Contract Tests', () => {
       },
     );
 
-    it.each([
-      [
-        'CheckBoxGroup',
-        <CheckBoxGroup options={['Option']} />,
-        '[role="group"]',
-      ],
-      [
-        'RadioButtonGroup',
-        <RadioButtonGroup options={['Option']} />,
-        '[role="radiogroup"]',
-      ],
-    ])('%s retains group-item padding', (_, groupContent, selector) => {
-      const { document, css } = render(groupContent);
-      const group = document.querySelector(selector);
+    it('retains group-item padding for a standalone CheckBoxGroup', () => {
+      const { document, css } = render(<CheckBoxGroup options={['Option']} />);
+      const group = document.querySelector('[role="group"]');
 
       expect(stylesFor(group, css)).toContain(groupItemPadding);
+    });
+
+    it.each([false, true])(
+      'pads only RadioButtonGroup items inside a FormField (disabled: %s)',
+      (disabled) => {
+        const { document, css } = render(
+          <>
+            <RadioButtonGroup options={['Standalone']} />
+            <FormField disabled={disabled}>
+              <RadioButtonGroup
+                options={['First', 'Second']}
+                disabled={disabled}
+              />
+            </FormField>
+          </>,
+        );
+        const [standalone, field] = document.querySelectorAll(
+          '[role="radiogroup"]',
+        );
+        const standaloneLabel = standalone.querySelector('label');
+        expect(hasItemRule(standaloneLabel, css)).toBe(false);
+        expect(stylesFor(standalone, css)).not.toContain(groupItemPadding);
+        field.querySelectorAll('label').forEach((label) => {
+          expectItemRule(label, css);
+        });
+      },
+    );
+
+    it('pads a generated FormField RadioButtonGroup', () => {
+      const { document, css } = render(
+        <Form>
+          <FormField
+            name="option"
+            component={RadioButtonGroup}
+            options={['First', 'Second']}
+          />
+        </Form>,
+      );
+      const labels = document.querySelectorAll('[role="radiogroup"] > label');
+      expect(labels).toHaveLength(2);
+      labels.forEach((label) => expectItemRule(label, css));
+    });
+
+    it('sets a 12px standalone radio group row gap, but none in FormField', () => {
+      const { document, css } = render(
+        <>
+          <RadioButtonGroup options={['First', 'Second']} />
+          <FormField>
+            <RadioButtonGroup options={['First', 'Second']} />
+          </FormField>
+        </>,
+      );
+      const [standalone, fieldGroup] = document.querySelectorAll(
+        '[role="radiogroup"]',
+      );
+      const field = fieldGroup.closest(
+        '[class*="FormField__FormFieldContentBox"]',
+      );
+      const gap = 'row-gap:var(--hpe-radio-button-group-row-gap, 12px)';
+
+      expect(stylesFor(standalone, css)).toContain(gap);
+      expect(stylesFor(fieldGroup, css)).toContain(gap);
+      expect(stylesFor(field, css)).toContain(
+        '--hpe-radio-button-group-row-gap:0px',
+      );
+      expect(
+        standalone.closest('[class*="FormField__FormFieldContentBox"]'),
+      ).toBeNull();
+    });
+
+    it.each([false, true])(
+      'respects explicit radio group gaps (in FormField: %s)',
+      (inFormField) => {
+        const groups = (
+          <>
+            <RadioButtonGroup options={['Small']} gap="small" />
+            <RadioButtonGroup options={['None']} gap="none" />
+          </>
+        );
+        const { document, css } = render(
+          inFormField ? (
+            <>
+              <FormField>
+                <RadioButtonGroup options={['Small']} gap="small" />
+              </FormField>
+              <FormField>
+                <RadioButtonGroup options={['None']} gap="none" />
+              </FormField>
+            </>
+          ) : (
+            groups
+          ),
+        );
+        const [small, none] = document.querySelectorAll('[role="radiogroup"]');
+        expect(stylesFor(small, css)).toContain('row-gap:16px');
+        expect(stylesFor(none, css)).not.toContain('row-gap:');
+      },
+    );
+
+    it('does not add a horizontal gap to a row radio group', () => {
+      const { document, css } = render(
+        <RadioButtonGroup options={['First', 'Second']} direction="row" wrap />,
+      );
+      const group = document.querySelector('[role="radiogroup"]');
+      expect(stylesFor(group, css)).toContain(
+        'row-gap:var(--hpe-radio-button-group-row-gap, 12px)',
+      );
+      expect(stylesFor(group, css)).not.toContain('column-gap:');
     });
   });
 
