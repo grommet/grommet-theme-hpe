@@ -1,5 +1,12 @@
 # grommet-theme-hpe
 
+## 8.3.2
+
+### Patch Changes
+
+- Fixed padding on standalone `RadioButtonGroup`
+- Fixed border width on `CheckBox`
+
 ## 8.3.1
 
 ### Patch Changes
