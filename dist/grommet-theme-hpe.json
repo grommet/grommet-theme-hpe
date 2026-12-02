@@ -1213,8 +1213,7 @@
   "box": {
     "border": {
       "offset": "3xsmall"
-    },
-    "extend": "\n    &[role='radiogroup'] > label {\n      padding: 5px 12px;\n    }\n  "
+    }
   },
   "button": {
     "intelligentPad": false,
@@ -2151,7 +2150,7 @@
     "container": {
       "border": {
         "color": "transparent",
-        "size": "default"
+        "size": "none"
       },
       "round": "xsmall",
       "width": "auto"
@@ -3799,7 +3798,9 @@
   "radioButtonGroup": {
     "container": {
       "cssGap": true,
-      "gap": "none",
+      "gap": {
+        "row": "var(--hpe-radio-button-group-row-gap, 12px)"
+      },
       "margin": "none"
     }
   },

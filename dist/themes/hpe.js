@@ -174,7 +174,7 @@ var buildTheme = exports.buildTheme = function buildTheme(tokens, flags) {
     accordion: navigationTheme.accordion,
     anchor: typography.anchor,
     avatar: contentTheme.avatar,
-    box: _extends({}, miscTheme.box, formTheme.box),
+    box: miscTheme.box,
     button: _extends({
       intelligentPad: false,
       color: components.hpe.button["default"].rest.textColor,

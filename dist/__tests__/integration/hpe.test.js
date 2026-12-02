@@ -47,13 +47,16 @@ describe('Structural and Contract Tests', function () {
       }).join(' ');
     };
     var groupItemPadding = "padding:" + _grommet2.components.hpe.formField["default"].medium.input.group.item.paddingY + " " + _grommet2.components.hpe.formField["default"].medium.input.group.item.paddingX;
-    var expectItemRule = function expectItemRule(label, css) {
+    var hasItemRule = function hasItemRule(label, css) {
       var rules = Array.from(css.matchAll(/:where\(([^)]+)\)\{(padding:[^;}]+);?\}/g));
-      expect(rules.some(function (_ref) {
+      return rules.some(function (_ref) {
         var selector = _ref[1],
           padding = _ref[2];
         return label.matches(selector) && padding === groupItemPadding;
-      })).toBe(true);
+      });
+    };
+    var expectItemRule = function expectItemRule(label, css) {
+      return expect(hasItemRule(label, css)).toBe(true);
     };
     it.each([['CheckBox', /*#__PURE__*/_react["default"].createElement(_grommet.CheckBox, {
       label: "Option"
@@ -139,16 +142,102 @@ describe('Structural and Contract Tests', function () {
       expect(stylesFor(defaultLabel, css)).not.toMatch(/padding(?:-[a-z]+)?:/);
       expect(stylesFor(paddedLabel, css)).toContain('padding:16px');
     });
-    it.each([['CheckBoxGroup', /*#__PURE__*/_react["default"].createElement(_grommet.CheckBoxGroup, {
-      options: ['Option']
-    }), '[role="group"]'], ['RadioButtonGroup', /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
-      options: ['Option']
-    }), '[role="radiogroup"]']])('%s retains group-item padding', function (_, groupContent, selector) {
-      var _render8 = render(groupContent),
+    it('retains group-item padding for a standalone CheckBoxGroup', function () {
+      var _render8 = render(/*#__PURE__*/_react["default"].createElement(_grommet.CheckBoxGroup, {
+          options: ['Option']
+        })),
         document = _render8.document,
         css = _render8.css;
-      var group = document.querySelector(selector);
+      var group = document.querySelector('[role="group"]');
       expect(stylesFor(group, css)).toContain(groupItemPadding);
+    });
+    it.each([false, true])('pads only RadioButtonGroup items inside a FormField (disabled: %s)', function (disabled) {
+      var _render9 = render(/*#__PURE__*/_react["default"].createElement(_react["default"].Fragment, null, /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+          options: ['Standalone']
+        }), /*#__PURE__*/_react["default"].createElement(_grommet.FormField, {
+          disabled: disabled
+        }, /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+          options: ['First', 'Second'],
+          disabled: disabled
+        })))),
+        document = _render9.document,
+        css = _render9.css;
+      var _document$querySelect2 = document.querySelectorAll('[role="radiogroup"]'),
+        standalone = _document$querySelect2[0],
+        field = _document$querySelect2[1];
+      var standaloneLabel = standalone.querySelector('label');
+      expect(hasItemRule(standaloneLabel, css)).toBe(false);
+      expect(stylesFor(standalone, css)).not.toContain(groupItemPadding);
+      field.querySelectorAll('label').forEach(function (label) {
+        expectItemRule(label, css);
+      });
+    });
+    it('pads a generated FormField RadioButtonGroup', function () {
+      var _render0 = render(/*#__PURE__*/_react["default"].createElement(_grommet.Form, null, /*#__PURE__*/_react["default"].createElement(_grommet.FormField, {
+          name: "option",
+          component: _grommet.RadioButtonGroup,
+          options: ['First', 'Second']
+        }))),
+        document = _render0.document,
+        css = _render0.css;
+      var labels = document.querySelectorAll('[role="radiogroup"] > label');
+      expect(labels).toHaveLength(2);
+      labels.forEach(function (label) {
+        return expectItemRule(label, css);
+      });
+    });
+    it('sets a 12px standalone radio group row gap, but none in FormField', function () {
+      var _render1 = render(/*#__PURE__*/_react["default"].createElement(_react["default"].Fragment, null, /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+          options: ['First', 'Second']
+        }), /*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+          options: ['First', 'Second']
+        })))),
+        document = _render1.document,
+        css = _render1.css;
+      var _document$querySelect3 = document.querySelectorAll('[role="radiogroup"]'),
+        standalone = _document$querySelect3[0],
+        fieldGroup = _document$querySelect3[1];
+      var field = fieldGroup.closest('[class*="FormField__FormFieldContentBox"]');
+      var gap = 'row-gap:var(--hpe-radio-button-group-row-gap, 12px)';
+      expect(stylesFor(standalone, css)).toContain(gap);
+      expect(stylesFor(fieldGroup, css)).toContain(gap);
+      expect(stylesFor(field, css)).toContain('--hpe-radio-button-group-row-gap:0px');
+      expect(standalone.closest('[class*="FormField__FormFieldContentBox"]')).toBeNull();
+    });
+    it.each([false, true])('respects explicit radio group gaps (in FormField: %s)', function (inFormField) {
+      var groups = /*#__PURE__*/_react["default"].createElement(_react["default"].Fragment, null, /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+        options: ['Small'],
+        gap: "small"
+      }), /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+        options: ['None'],
+        gap: "none"
+      }));
+      var _render10 = render(inFormField ? /*#__PURE__*/_react["default"].createElement(_react["default"].Fragment, null, /*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+          options: ['Small'],
+          gap: "small"
+        })), /*#__PURE__*/_react["default"].createElement(_grommet.FormField, null, /*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+          options: ['None'],
+          gap: "none"
+        }))) : groups),
+        document = _render10.document,
+        css = _render10.css;
+      var _document$querySelect4 = document.querySelectorAll('[role="radiogroup"]'),
+        small = _document$querySelect4[0],
+        none = _document$querySelect4[1];
+      expect(stylesFor(small, css)).toContain('row-gap:16px');
+      expect(stylesFor(none, css)).not.toContain('row-gap:');
+    });
+    it('does not add a horizontal gap to a row radio group', function () {
+      var _render11 = render(/*#__PURE__*/_react["default"].createElement(_grommet.RadioButtonGroup, {
+          options: ['First', 'Second'],
+          direction: "row",
+          wrap: true
+        })),
+        document = _render11.document,
+        css = _render11.css;
+      var group = document.querySelector('[role="radiogroup"]');
+      expect(stylesFor(group, css)).toContain('row-gap:var(--hpe-radio-button-group-row-gap, 12px)');
+      expect(stylesFor(group, css)).not.toContain('column-gap:');
     });
   });
   describe('Control container hover backgrounds', function () {

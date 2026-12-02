@@ -69,13 +69,17 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
   };
   var groupItemPadding = "padding: " + components.hpe.formField["default"].medium.input.group.item.paddingY + " " + components.hpe.formField["default"].medium.input.group.item.paddingX + ";";
   var checkBoxGroupItemPadding = "\n    :where(& > label) {\n      " + groupItemPadding + "\n    }\n  ";
-  var radioButtonGroupItemPadding = "\n    &[role='radiogroup'] > label {\n      " + groupItemPadding + "\n    }\n  ";
   return {
     checkBox: {
       container: {
         border: {
           color: components.hpe.formField["default"].input.group.item.rest.borderColor,
-          size: components.hpe.formField["default"].medium.input.group.item.borderWidth
+          // Grommet doesn't allow border inset on the container as of now.
+          // Tokens/Figma assume border is "inside" and does not add dimension.
+          // Ideally we have the entirety of tokens mapped.
+          // size: components.hpe.formField.default.medium.input.group.item
+          //   .borderWidth,
+          size: 'none'
         },
         round: components.hpe.formField["default"].medium.input.group.item.borderRadius,
         width: 'auto'
@@ -429,7 +433,9 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
           vertical: components.hpe.formField["default"].medium.input.group.container.paddingY
         },
         container: {
-          extend: groupItemHover('radiogroup')
+          extend: function extend(props) {
+            return "\n            --hpe-radio-button-group-row-gap: " + large.hpe.spacing.none + ";\n            :where(& [role='radiogroup'] > label) {\n              " + groupItemPadding + "\n            }\n            " + groupItemHover('radiogroup')(props) + "\n          ";
+          }
         },
         hover: {
           background: components.hpe.formField["default"].input.group.container.hover.background,
@@ -559,13 +565,11 @@ export var buildFormTheme = function buildFormTheme(tokens, context) {
     radioButtonGroup: {
       container: {
         cssGap: true,
-        gap: 'none',
+        gap: {
+          row: "var(--hpe-radio-button-group-row-gap, " + components.hpe.radioButton["default"].medium.gapX + ")"
+        },
         margin: 'none'
       }
-    },
-    // RadioButtonGroup renders a Box, so scope its item spacing at the Box level.
-    box: {
-      extend: radioButtonGroupItemPadding
     },
     maskedInput: {
       container: {

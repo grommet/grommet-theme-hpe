@@ -1872,7 +1872,7 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     "container": {
       "border": {
         "color": "transparent",
-        "size": "default",
+        "size": "none",
       },
       "round": "xsmall",
       "width": "auto",
