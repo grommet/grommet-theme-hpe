@@ -335,8 +335,12 @@ export const buildFormTheme = (
         border: {
           color:
             components.hpe.formField.default.input.group.item.rest.borderColor,
-          size: components.hpe.formField.default.medium.input.group.item
-            .borderWidth,
+          // Grommet doesn't allow border inset on the container as of now.
+          // Tokens/Figma assume border is "inside" and does not add dimension.
+          // Ideally we have the entirety of tokens mapped.
+          // size: components.hpe.formField.default.medium.input.group.item
+          //   .borderWidth,
+          size: 'none',
         },
         round:
           components.hpe.formField.default.medium.input.group.item.borderRadius,
