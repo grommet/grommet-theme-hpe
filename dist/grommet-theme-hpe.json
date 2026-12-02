@@ -2647,7 +2647,7 @@
     "help": {
       "color": "text-default",
       "margin": "none",
-      "size": "0.75rem"
+      "size": "xsmall"
     },
     "info": {
       "color": "text-default",
@@ -2656,7 +2656,7 @@
         "top": "none",
         "horizontal": "none"
       },
-      "size": "0.75rem"
+      "size": "xsmall"
     },
     "label": {
       "color": "text-strong",
@@ -2666,7 +2666,7 @@
         "horizontal": "none"
       },
       "requiredIndicator": true,
-      "size": "0.75rem",
+      "size": "xsmall",
       "weight": 500
     },
     "margin": {
@@ -2710,7 +2710,7 @@
         "_owner": null,
         "_store": {}
       },
-      "size": "0.75rem",
+      "size": "xsmall",
       "margin": {
         "bottom": "3xsmall",
         "top": "none",
