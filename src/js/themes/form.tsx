@@ -576,18 +576,33 @@ export const buildFormTheme = (
       help: {
         color: components.hpe.formField.default.help.rest.textColor,
         margin: 'none',
-        size: components.hpe.formField.default.medium.help.fontSize,
+        // Ideally we would use the font size from the design tokens, but
+        // we need to be able to also specify line height, which is not available
+        // in the Grommet theme. Without it specified, Grommet will default
+        // to 'normal' line height.
+        // size: components.hpe.formField.default.medium.help.fontSize,
+        size: 'xsmall',
       },
       info: {
         color: components.hpe.formField.default.info.rest.textColor,
         margin: { bottom: '3xsmall', top: 'none', horizontal: 'none' },
-        size: components.hpe.formField.default.medium.info.fontSize,
+        // Ideally we would use the font size from the design tokens, but
+        // we need to be able to also specify line height, which is not available
+        // in the Grommet theme. Without it specified, Grommet will default
+        // to 'normal' line height.
+        // size: components.hpe.formField.default.medium.info.fontSize,
+        size: 'xsmall',
       },
       label: {
         color: components.hpe.formField.default.label.rest.textColor,
         margin: { bottom: 'none', top: '3xsmall', horizontal: 'none' },
         requiredIndicator: true,
-        size: components.hpe.formField.default.medium.label.fontSize,
+        // Ideally we would use the font size from the design tokens, but
+        // we need to be able to also specify line height, which is not available
+        // in the Grommet theme. Without it specified, Grommet will default
+        // to 'normal' line height.
+        // size: components.hpe.formField.default.medium.label.fontSize,
+        size: 'xsmall',
         weight: Number(
           components.hpe.formField.default.medium.label.fontWeight,
         ),
@@ -632,7 +647,12 @@ export const buildFormTheme = (
             color={getTokenColorPair('color.icon.critical', tokens)}
           />
         ),
-        size: components.hpe.formField.default.medium.error.fontSize,
+        // Ideally we would use the font size from the design tokens, but
+        // we need to be able to also specify line height, which is not available
+        // in the Grommet theme. Without it specified, Grommet will default
+        // to 'normal' line height.
+        // size: components.hpe.formField.default.medium.error.fontSize,
+        size: 'xsmall',
         margin: { bottom: '3xsmall', top: 'none', horizontal: 'none' },
       },
       focus: {
