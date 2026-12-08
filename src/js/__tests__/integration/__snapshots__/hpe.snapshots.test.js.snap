@@ -1868,7 +1868,7 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     "check": {
       "thickness": "2px",
     },
-    "color": "background-front",
+    "color": "background-surface-floating",
     "container": {
       "border": {
         "color": "transparent",
@@ -1915,7 +1915,7 @@ exports[`Theme snapshot groups matches form controls snapshot 1`] = `
     },
     "toggle": {
       "background": "decorative-neutral",
-      "color": "background-front",
+      "color": "background-surface-floating",
       "extend": [Function],
       "knob": {
         "extend": [Function],
@@ -2700,6 +2700,22 @@ exports[`Theme snapshot groups matches global snapshot 1`] = `
         "dark": "#00e0af",
         "light": "#006750",
       },
+      "background-surface-base": {
+        "dark": "#1d1f27",
+        "light": "#ffffff",
+      },
+      "background-surface-floating": {
+        "dark": "#22252e",
+        "light": "#ffffff",
+      },
+      "background-surface-tone-1": {
+        "dark": "#292d3a",
+        "light": "#f7f7f7",
+      },
+      "background-surface-tone-2": {
+        "dark": "#22252e",
+        "light": "#ffffff",
+      },
       "background-unknown": {
         "dark": "rgba(255, 255, 255, 0.06)",
         "light": "rgba(0, 0, 0, 0.04)",
@@ -3013,6 +3029,18 @@ exports[`Theme snapshot groups matches global snapshot 1`] = `
         "dark": "#ec8c25",
         "light": "#d36d00",
       },
+      "surface-10": {
+        "dark": "#1d1f27",
+        "light": "#ffffff",
+      },
+      "surface-20": {
+        "dark": "#22252e",
+        "light": "#ffffff",
+      },
+      "surface-30": {
+        "dark": "#292d3a",
+        "light": "#f7f7f7",
+      },
       "text": {
         "dark": "#e6e8e9",
         "light": "#3e4550",
@@ -3156,7 +3184,7 @@ exports[`Theme snapshot groups matches global snapshot 1`] = `
       },
     },
     "drop": {
-      "background": "background-floating",
+      "background": "background-surface-floating",
       "border": {
         "radius": "6px",
       },
