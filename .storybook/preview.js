@@ -58,7 +58,7 @@ const withTheme = (Story, context) => {
 
   return (
     <Grommet full theme={theme} themeMode={themeMode}>
-      <Box pad="medium" background="background">
+      <Box pad="medium" background="background-surface-base">
         <Story />
       </Box>
     </Grommet>
