@@ -247,7 +247,7 @@ export const buildMiscTheme = (tokens, context) => {
       footer: {
         pad: { horizontal: 'xlarge', vertical: 'xsmall' },
         gap: { row: '3xsmall', column: 'xsmall' },
-        background: 'background-front',
+        background: 'background-surface-tone-1',
         button: {
           next: { icon: Right },
           previous: { icon: Left },
