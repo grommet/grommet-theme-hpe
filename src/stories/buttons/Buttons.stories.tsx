@@ -6,6 +6,7 @@ import { DefaultButtonStates } from './DefaultButtonStates';
 import { PrimaryButtonStates } from './PrimaryButtonStates';
 import { SecondaryButtonStates } from './SecondaryButtonStates';
 import { ToolbarButtonStates } from './ToolbarButtonStates';
+import { ButtonTip } from './ButtonTip';
 
 type ButtonRowProps = {
   label: string;
@@ -72,4 +73,8 @@ export const Secondary = {
 
 export const Toolbar = {
   render: ToolbarButtonStates,
+};
+
+export const Tip = {
+  render: ButtonTip,
 };

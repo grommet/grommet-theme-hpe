@@ -149,7 +149,8 @@ export const buildGlobalTheme = (
     },
     active: { background: 'background-active', color: 'active-text' },
     drop: {
-      background: components.hpe.drop.default.background,
+      // background: components.hpe.drop.default.background,
+      background: 'blue',
       border: {
         radius:
           dimensions.radius[components.hpe.drop.default.borderRadius] ||

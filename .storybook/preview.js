@@ -97,6 +97,13 @@ export const globalTypes = {
 };
 
 export const parameters = {
+  options: {
+    storySort: (a, b) =>
+      a.title.localeCompare(b.title, undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      }),
+  },
   actions: { argTypesRegex: '^on[A-Z].*' },
   controls: {
     matchers: {

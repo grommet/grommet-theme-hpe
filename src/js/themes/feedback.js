@@ -13,7 +13,7 @@ export const buildFeedbackTheme = (tokens, icons) => {
 
   return {
     layer: {
-      background: 'background-floating',
+      background: 'background-surface-floating',
       border: { radius: 'medium', intelligentRounding: true },
       container: { elevation: 'large', height: { min: '5xsmall' } },
       overlay: { background: 'background-screenOverlay' },
@@ -67,7 +67,7 @@ export const buildFeedbackTheme = (tokens, icons) => {
           title: { color: 'text-onCritical-strong' },
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: { color: 'text' },
           title: { color: 'text-strong' },
         },
@@ -84,7 +84,7 @@ export const buildFeedbackTheme = (tokens, icons) => {
           title: { color: 'text-onWarning-strong' },
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: { color: 'text' },
           title: { color: 'text-strong' },
         },
@@ -101,7 +101,7 @@ export const buildFeedbackTheme = (tokens, icons) => {
           title: { color: 'text-onOk-strong' },
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: { color: 'text' },
           title: { color: 'text-strong' },
         },
@@ -118,7 +118,7 @@ export const buildFeedbackTheme = (tokens, icons) => {
           title: { color: 'text-onUnknown-strong' },
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: { color: 'text' },
           title: { color: 'text-strong' },
         },
@@ -135,7 +135,7 @@ export const buildFeedbackTheme = (tokens, icons) => {
           title: { color: 'text-onInfo-strong' },
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: { color: 'text' },
           title: { color: 'text-strong' },
         },
