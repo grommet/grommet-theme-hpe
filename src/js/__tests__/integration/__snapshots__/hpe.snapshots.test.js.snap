@@ -1070,7 +1070,7 @@ exports[`Theme snapshot groups matches content snapshot 1`] = `
       "pad": "medium",
     },
     "container": {
-      "background": "background-front",
+      "background": "background-surface-tone-1",
       "elevation": "none",
       "extend": "transition: box-shadow 0.3s ease-in-out;",
       "round": "medium",
@@ -1548,7 +1548,7 @@ exports[`Theme snapshot groups matches data components snapshot 1`] = `
 exports[`Theme snapshot groups matches feedback snapshot 1`] = `
 {
   "layer": {
-    "background": "background-floating",
+    "background": "background-surface-floating",
     "border": {
       "intelligentRounding": true,
       "radius": "medium",
@@ -1606,7 +1606,7 @@ exports[`Theme snapshot groups matches feedback snapshot 1`] = `
         "color": "text-onCritical-strong",
       },
       "toast": {
-        "background": "background-front",
+        "background": "background-surface-floating",
         "message": {
           "color": "text",
         },
@@ -1655,7 +1655,7 @@ exports[`Theme snapshot groups matches feedback snapshot 1`] = `
         "color": "text-onInfo-strong",
       },
       "toast": {
-        "background": "background-front",
+        "background": "background-surface-floating",
         "message": {
           "color": "text",
         },
@@ -1696,7 +1696,7 @@ exports[`Theme snapshot groups matches feedback snapshot 1`] = `
         "color": "text-onOk-strong",
       },
       "toast": {
-        "background": "background-front",
+        "background": "background-surface-floating",
         "message": {
           "color": "text",
         },
@@ -1766,7 +1766,7 @@ exports[`Theme snapshot groups matches feedback snapshot 1`] = `
         "color": "text-onUnknown-strong",
       },
       "toast": {
-        "background": "background-front",
+        "background": "background-surface-floating",
         "message": {
           "color": "text",
         },
@@ -1798,7 +1798,7 @@ exports[`Theme snapshot groups matches feedback snapshot 1`] = `
         "color": "text-onWarning-strong",
       },
       "toast": {
-        "background": "background-front",
+        "background": "background-surface-floating",
         "message": {
           "color": "text",
         },
@@ -1846,7 +1846,7 @@ exports[`Theme snapshot groups matches feedback snapshot 1`] = `
   },
   "tip": {
     "content": {
-      "background": "background-floating",
+      "background": "background-surface-floating",
       "border": {
         "color": "border-weak",
       },

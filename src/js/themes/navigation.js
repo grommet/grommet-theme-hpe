@@ -243,7 +243,7 @@ export const buildNavigationTheme = (tokens, context) => {
     },
     tip: {
       content: {
-        background: 'background-floating',
+        background: 'background-surface-floating',
         border: { color: 'border-weak' },
         margin: '5xsmall',
         elevation: 'small',
