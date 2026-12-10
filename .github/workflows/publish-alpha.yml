@@ -1,0 +1,82 @@
+name: Publish theme alpha
+
+on:
+  push:
+    branches:
+      - v9.0.0-alpha
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    name: Build alpha candidate
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.evidence.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Test release automation
+        run: node --test tools/publish-alpha.test.mjs
+      - name: Set candidate version
+        run: |
+          node -e "const fs = require('node:fs'); const p = require('./package.json'); p.version = '9.0.0-alpha.' + process.env.GITHUB_RUN_NUMBER; p.grommetThemeHpeAlpha = { commit: process.env.GITHUB_SHA, runId: process.env.GITHUB_RUN_ID }; fs.writeFileSync('package.json', JSON.stringify(p, null, 2) + '\n');"
+      - name: Test and lint
+        run: |
+          yarn test --runInBand
+          yarn lint
+      - name: Build and pack
+        run: |
+          yarn build
+          yarn jsonify
+          mkdir "$RUNNER_TEMP/alpha-candidate"
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/alpha-candidate"
+      - name: Validate candidate and record evidence
+        id: evidence
+        run: |
+          node tools/publish-alpha.mjs candidate "$RUNNER_TEMP/alpha-candidate"
+          echo "artifact=theme-alpha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.evidence.outputs.artifact }}
+          path: ${{ runner.temp }}/alpha-candidate/
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publish validated alpha
+    needs: candidate
+    if: github.ref == 'refs/heads/v9.0.0-alpha' && vars.THEME_ALPHA_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: grommet-theme-hpe-alpha-publish
+      queue: max
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.candidate.outputs.artifact }}
+          path: alpha-candidate
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.15.0'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Install npm with trusted dist-tag support
+        run: npm install --global npm@11.21.0
+      - name: Publish and verify alpha
+        run: node tools/publish-alpha.mjs publish alpha-candidate
