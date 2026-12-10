@@ -33,6 +33,7 @@ function fixture(current = '9.0.0-alpha.1') {
     getPackage: async () => structuredClone(state),
     getTarball: async () => bytes,
     smokeArtifact: async () => {},
+    wait: async () => {},
     isAncestor: async (a, b) => commits.indexOf(a) < commits.indexOf(b),
     npm: async (args) => {
       commands.push(args);
@@ -118,6 +119,72 @@ describe('alpha publication', () => {
     );
     assert.equal(state['dist-tags'].alpha, options.metadata.version);
     assert.equal(state['dist-tags']['ci-42'], undefined);
+  });
+
+  it('waits for registry propagation after publication and alpha promotion', async () => {
+    const { options, state } = fixture();
+    const getPackage = options.getPackage;
+    const npm = options.npm;
+    let publishedReads = 0;
+    let promotedReads = 0;
+    let phase = 'initial';
+    options.npm = async (args) => {
+      await npm(args);
+      if (args[0] === 'publish') phase = 'published';
+      if (args[1] === 'add') phase = 'promoted';
+    };
+    options.getPackage = async () => {
+      const result = await getPackage();
+      if (phase === 'published' && publishedReads++ < 10)
+        delete result.versions[options.metadata.version];
+      if (phase === 'promoted' && promotedReads++ < 2)
+        result['dist-tags'].alpha = '9.0.0-alpha.1';
+      return result;
+    };
+    await publishAlpha(options);
+    assert.ok(publishedReads >= 11);
+    assert.ok(promotedReads >= 3);
+    assert.equal(state['dist-tags'].alpha, options.metadata.version);
+    assert.equal(state['dist-tags']['ci-42'], undefined);
+  });
+
+  it('fails without removing the temporary tag if alpha never becomes visible', async () => {
+    const { options, state, commands } = fixture();
+    const getPackage = options.getPackage;
+    const npm = options.npm;
+    let promoted = false;
+    options.npm = async (args) => {
+      await npm(args);
+      if (args[1] === 'add') promoted = true;
+    };
+    options.getPackage = async () => {
+      const result = await getPackage();
+      if (promoted) result['dist-tags'].alpha = '9.0.0-alpha.1';
+      return result;
+    };
+    await assert.rejects(publishAlpha(options), /after five minutes/);
+    assert.equal(state['dist-tags']['ci-42'], options.metadata.version);
+    assert.equal(
+      commands.some((args) => args[1] === 'rm'),
+      false,
+    );
+  });
+
+  it('does not promote a candidate that never becomes visible', async () => {
+    const { options, state, commands } = fixture();
+    const getPackage = options.getPackage;
+    options.getPackage = async () => {
+      const result = await getPackage();
+      delete result.versions[options.metadata.version];
+      return result;
+    };
+    await assert.rejects(publishAlpha(options), /not visible.*five minutes/);
+    assert.equal(state['dist-tags'].alpha, '9.0.0-alpha.1');
+    assert.equal(state['dist-tags']['ci-42'], options.metadata.version);
+    assert.equal(
+      commands.some((args) => args[1] === 'add'),
+      false,
+    );
   });
 
   it('does not promote a conflicting tarball, metadata, or failed consumer', async () => {

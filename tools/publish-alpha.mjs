@@ -127,6 +127,8 @@ export async function publishAlpha({
   npm,
   smokeArtifact,
   isAncestor,
+  wait = (milliseconds) =>
+    new Promise((resolve) => setTimeout(resolve, milliseconds)),
 }) {
   validateEvidence(metadata, bytes);
   const number = runNumber(metadata.version);
@@ -137,6 +139,14 @@ export async function publishAlpha({
       throw new Error('Registry metadata is missing versions or dist-tags.');
     }
     return state;
+  };
+  const waitForState = async (matches, message) => {
+    for (let attempt = 0; attempt <= 60; attempt += 1) {
+      const state = await readState();
+      if (matches(state)) return state;
+      if (attempt < 60) await wait(5000);
+    }
+    throw new Error(message);
   };
   let state = await readState();
   if (
@@ -154,16 +164,13 @@ export async function publishAlpha({
       '--tag',
       temporaryTag,
     ]);
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      state = await readState();
-      if (state.versions[metadata.version]) break;
-      if (attempt < 4)
-        await new Promise((resolve) => setTimeout(resolve, 10000));
-    }
   }
+  if (!state.versions[metadata.version]?.dist?.tarball)
+    state = await waitForState(
+      (next) => !!next.versions[metadata.version]?.dist?.tarball,
+      'Published candidate is not visible in the registry after five minutes.',
+    );
   const published = state.versions[metadata.version];
-  if (!published?.dist?.tarball)
-    throw new Error('Published candidate is not visible in the registry.');
   if (
     published.grommetThemeHpeAlpha?.commit !== metadata.commit_sha ||
     published.grommetThemeHpeAlpha?.runId !== metadata.run_id
@@ -199,12 +206,10 @@ export async function publishAlpha({
   }
   if (advance) {
     await npm(['dist-tag', 'add', `${name}@${metadata.version}`, 'alpha']);
-    state = await readState();
-    if (state['dist-tags'].alpha !== metadata.version) {
-      throw new Error(
-        'Registry alpha tag does not point to the published version.',
-      );
-    }
+    state = await waitForState(
+      (next) => next['dist-tags'].alpha === metadata.version,
+      'Registry alpha tag does not point to the published version after five minutes.',
+    );
   }
   if (state['dist-tags'][temporaryTag] === metadata.version) {
     await npm(['dist-tag', 'rm', name, temporaryTag]);
