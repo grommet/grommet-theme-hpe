@@ -104,7 +104,7 @@ describe('Structural and Contract Tests', () => {
             }),
           ).filter(
             ({ selector, declarations }) =>
-              selector.includes('[aria-haspopup="listbox"]') &&
+              selector.includes('button[aria-haspopup=') &&
               declarations.includes('border:0;'),
           );
           const ruleFor = (element) =>
