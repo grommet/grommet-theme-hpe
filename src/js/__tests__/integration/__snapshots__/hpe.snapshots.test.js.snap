@@ -3491,6 +3491,7 @@ exports[`Theme snapshot groups matches navigation snapshot 1`] = `
       },
     },
     "container": {
+      "extend": [Function],
       "gap": {
         "column": "3xsmall",
         "row": "xsmall",
