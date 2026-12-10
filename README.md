@@ -29,6 +29,21 @@ import { hpe } from 'grommet-theme-hpe';
 <Grommet theme={hpe} />
 ```
 
+## v9 alpha
+
+The v9 alpha is a work in progress and is not intended for production. Once
+alpha publishing has been enabled, install and pin the current prerelease with:
+
+```
+npm install --save-exact grommet-theme-hpe@alpha
+```
+
+Run the command again when you want to update the pinned version and lockfile.
+The stable `latest` tag remains separate. Alpha versions and workflow run
+numbers can have gaps and may not reflect commit order; see the release
+artifacts for the source commit associated with a version. Maintainers can
+find setup and recovery instructions in the [alpha publishing runbook](docs/ALPHA_PUBLISHING.md).
+
 ## Storybook
 
 Use Storybook to visually validate updates to the generated theme object and component styling.
