@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
+/* global BigInt */
+/* eslint-disable no-console */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -103,14 +105,14 @@ function candidate(directory) {
       .trim()
       .split('\n'),
   );
-  for (const entry of [
+  [
     'package/dist/index.js',
     'package/dist/index.d.ts',
     'package/dist/es6/index.js',
     'package/dist/grommet-theme-hpe.json',
-  ]) {
+  ].forEach((entry) => {
     if (!entries.has(entry)) throw new Error(`Candidate is missing ${entry}.`);
-  }
+  });
   smoke(tarball, metadata.version);
   fs.writeFileSync(
     path.join(directory, 'release-metadata.json'),
@@ -127,6 +129,10 @@ export async function publishAlpha({
   npm,
   smokeArtifact,
   isAncestor,
+  wait = (milliseconds) =>
+    new Promise((resolve) => {
+      setTimeout(resolve, milliseconds);
+    }),
 }) {
   validateEvidence(metadata, bytes);
   const number = runNumber(metadata.version);
@@ -137,6 +143,17 @@ export async function publishAlpha({
       throw new Error('Registry metadata is missing versions or dist-tags.');
     }
     return state;
+  };
+  const waitForState = async (matches, message) => {
+    for (let attempt = 0; attempt <= 60; attempt += 1) {
+      // Registry checks and delays must run sequentially.
+      // eslint-disable-next-line no-await-in-loop
+      const state = await readState();
+      if (matches(state)) return state;
+      // eslint-disable-next-line no-await-in-loop
+      if (attempt < 60) await wait(5000);
+    }
+    throw new Error(message);
   };
   let state = await readState();
   if (
@@ -154,16 +171,13 @@ export async function publishAlpha({
       '--tag',
       temporaryTag,
     ]);
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      state = await readState();
-      if (state.versions[metadata.version]) break;
-      if (attempt < 4)
-        await new Promise((resolve) => setTimeout(resolve, 10000));
-    }
   }
+  if (!state.versions[metadata.version]?.dist?.tarball)
+    state = await waitForState(
+      (next) => !!next.versions[metadata.version]?.dist?.tarball,
+      'Published candidate is not visible in the registry after five minutes.',
+    );
   const published = state.versions[metadata.version];
-  if (!published?.dist?.tarball)
-    throw new Error('Published candidate is not visible in the registry.');
   if (
     published.grommetThemeHpeAlpha?.commit !== metadata.commit_sha ||
     published.grommetThemeHpeAlpha?.runId !== metadata.run_id
@@ -199,12 +213,10 @@ export async function publishAlpha({
   }
   if (advance) {
     await npm(['dist-tag', 'add', `${name}@${metadata.version}`, 'alpha']);
-    state = await readState();
-    if (state['dist-tags'].alpha !== metadata.version) {
-      throw new Error(
-        'Registry alpha tag does not point to the published version.',
-      );
-    }
+    state = await waitForState(
+      (next) => next['dist-tags'].alpha === metadata.version,
+      'Registry alpha tag does not point to the published version after five minutes.',
+    );
   }
   if (state['dist-tags'][temporaryTag] === metadata.version) {
     await npm(['dist-tag', 'rm', name, temporaryTag]);
@@ -242,16 +254,16 @@ async function publish(directory) {
       return Buffer.from(await (await request(url)).arrayBuffer());
     },
     isAncestor: async (ancestor, descendant) => {
-      const result = spawnSync('git', [
+      const gitResult = spawnSync('git', [
         'merge-base',
         '--is-ancestor',
         ancestor,
         descendant,
       ]);
-      if (result.status === 0) return true;
-      if (result.status === 1) return false;
+      if (gitResult.status === 0) return true;
+      if (gitResult.status === 1) return false;
       throw new Error(
-        `Unable to compare commits: ${result.stderr?.toString() || result.error}`,
+        `Unable to compare commits: ${gitResult.stderr?.toString() || gitResult.error}`,
       );
     },
     npm: async (args) => {
@@ -260,15 +272,15 @@ async function publish(directory) {
       });
     },
     smokeArtifact: async (bytes, version) => {
-      const directory = fs.mkdtempSync(
+      const smokeDirectory = fs.mkdtempSync(
         path.join(os.tmpdir(), 'theme-alpha-tarball-'),
       );
       try {
-        const downloaded = path.join(directory, 'package.tgz');
+        const downloaded = path.join(smokeDirectory, 'package.tgz');
         fs.writeFileSync(downloaded, bytes);
         smoke(downloaded, version);
       } finally {
-        fs.rmSync(directory, { recursive: true, force: true });
+        fs.rmSync(smokeDirectory, { recursive: true, force: true });
       }
     },
   });
