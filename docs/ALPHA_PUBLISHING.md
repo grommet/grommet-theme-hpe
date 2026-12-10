@@ -36,7 +36,9 @@ The publish job uses OIDC, a GitHub-hosted runner, and npm 11.21.0 for trusted
 dist-tag management. It publishes the validated tarball under a temporary
 `ci-<run-id>` tag, verifies the registry bytes and a clean consumer install,
 then advances `alpha` only if its source commit is not older than the current
-alpha. The version is publicly accessible as soon as it is published, even if
+alpha. It allows up to five minutes for npm to show the published version and
+another five minutes for the updated alpha tag to become visible. The version
+is publicly accessible as soon as it is published, even if
 later verification fails. npm versions cannot be overwritten.
 
 Runs are serialized for tag updates, but GitHub queues at most 100 pending
