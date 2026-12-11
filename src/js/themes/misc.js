@@ -210,6 +210,9 @@ export const buildMiscTheme = (tokens, context) => {
       },
     },
     wizard: {
+      container: {
+        background: 'background-surface-base',
+      },
       body: {
         pad: 'xlarge',
       },
