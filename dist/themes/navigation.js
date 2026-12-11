@@ -2,10 +2,12 @@
 
 exports.__esModule = true;
 exports.buildNavigationTheme = void 0;
-var _utils = require("./utils");
-// SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
+var _utils = require("grommet/utils");
+var _styledComponents = require("styled-components");
+var _utils2 = require("./utils");
+var _templateObject; // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
-
+function _taggedTemplateLiteralLoose(e, t) { return t || (t = e.slice(0)), e.raw = t, e; }
 var buildNavigationTheme = exports.buildNavigationTheme = function buildNavigationTheme(tokens, context) {
   var _components$hpe$eleme, _components$hpe$eleme2, _components$hpe$eleme3, _components$hpe$eleme4, _components$hpe$eleme5, _components$hpe$eleme6, _components$hpe$eleme7, _components$hpe$eleme8, _components$hpe$eleme9, _components$hpe$eleme0, _components$hpe$eleme1, _components$hpe$eleme10, _components$hpe$eleme11, _components$hpe$eleme12, _components$hpe$eleme13;
   var components = tokens.components,
@@ -209,6 +211,12 @@ var buildNavigationTheme = exports.buildNavigationTheme = function buildNavigati
         gap: {
           column: '3xsmall',
           row: 'xsmall'
+        },
+        // PaginationStep spreads global.input onto the Select value Box, but
+        // uses the legacy input.padding rather than input.pad for its padding.
+        extend: function extend(_ref) {
+          var theme = _ref.theme;
+          return (0, _styledComponents.css)(_templateObject || (_templateObject = _taggedTemplateLiteralLoose(["\n          & button[aria-haspopup='listbox'] > div > div > div {\n            border: 0;\n            ", "\n          }\n        "])), (0, _utils.edgeStyle)('padding', theme.global.input.pad, true, theme.box.responsiveBreakpoint, theme));
         }
       },
       controls: {
@@ -275,9 +283,9 @@ var buildNavigationTheme = exports.buildNavigationTheme = function buildNavigati
         border: undefined,
         // padding-bottom ensures the marker is not cut off by subsequent
         // page elements.
-        extend: function extend(_ref) {
-          var theme = _ref.theme;
-          return "\n        padding-bottom: " + large.hpe.borderWidth.medium + ";\n        & button {\n          border-radius: " + large.hpe.radius.xsmall + "; // radius on focus\n        }\n        & button[aria-selected=\"true\"] {\n            position: relative;\n            &::before {\n              display: block;\n              position: absolute;\n              content: '';\n              height: " + large.hpe.borderWidth.medium + ";\n              border-radius: " + large.hpe.radius.full + ";\n              bottom: -" + large.hpe.borderWidth.medium + ";\n              left: 0;\n              right: 0;\n              background: " + (0, _utils.getThemeColor)('border-selected', theme) + ";\n            }\n        }";
+        extend: function extend(_ref2) {
+          var theme = _ref2.theme;
+          return "\n        padding-bottom: " + large.hpe.borderWidth.medium + ";\n        & button {\n          border-radius: " + large.hpe.radius.xsmall + "; // radius on focus\n        }\n        & button[aria-selected=\"true\"] {\n            position: relative;\n            &::before {\n              display: block;\n              position: absolute;\n              content: '';\n              height: " + large.hpe.borderWidth.medium + ";\n              border-radius: " + large.hpe.radius.full + ";\n              bottom: -" + large.hpe.borderWidth.medium + ";\n              left: 0;\n              right: 0;\n              background: " + (0, _utils2.getThemeColor)('border-selected', theme) + ";\n            }\n        }";
         },
         previousButton: {
           icon: Left,
@@ -333,9 +341,9 @@ var buildNavigationTheme = exports.buildNavigationTheme = function buildNavigati
       container: {
         border: false,
         round: 'xsmall',
-        extend: function extend(_ref2) {
-          var theme = _ref2.theme;
-          return "\n        gap: " + (dimensions.edgeSize[large.hpe.spacing['5xsmall']] || large.hpe.spacing['5xsmall']) + ";\n        &:hover {\n          background: " + (0, _utils.getThemeColor)('background-hover', theme) + ";\n        }";
+        extend: function extend(_ref3) {
+          var theme = _ref3.theme;
+          return "\n        gap: " + (dimensions.edgeSize[large.hpe.spacing['5xsmall']] || large.hpe.spacing['5xsmall']) + ";\n        &:hover {\n          background: " + (0, _utils2.getThemeColor)('background-hover', theme) + ";\n        }";
         }
       },
       divider: false

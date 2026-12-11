@@ -26,6 +26,97 @@ describe('Structural and Contract Tests', function () {
       'v6-backwards-compatibility': false
     });
   });
+  describe('Pagination step select', function () {
+    it.each([{
+      mode: 'light',
+      horizontal: '12px',
+      vertical: '5px'
+    }, {
+      mode: 'dark',
+      horizontal: '12px',
+      vertical: '5px'
+    }, {
+      mode: 'light',
+      horizontal: '17px',
+      vertical: '7px',
+      customPadding: true
+    }])('restores the value spacing without changing other borders ($mode, custom: $customPadding)', function (_ref) {
+      var mode = _ref.mode,
+        horizontal = _ref.horizontal,
+        vertical = _ref.vertical,
+        customPadding = _ref.customPadding;
+      var sheet = new _styledComponents.ServerStyleSheet();
+      try {
+        var currentTheme = customPadding ? _extends({}, theme, {
+          global: _extends({}, theme.global, {
+            input: _extends({}, theme.global.input, {
+              pad: {
+                horizontal: horizontal,
+                vertical: vertical
+              }
+            })
+          })
+        }) : theme;
+        var html = (0, _server.renderToString)(sheet.collectStyles(/*#__PURE__*/_react["default"].createElement(_grommet.Grommet, {
+          theme: currentTheme,
+          themeMode: mode
+        }, /*#__PURE__*/_react["default"].createElement(_grommet.Pagination, {
+          numberItems: 100,
+          step: 25,
+          stepOptions: true
+        }), /*#__PURE__*/_react["default"].createElement(_grommet.Select, {
+          "aria-label": "Other select",
+          options: [25],
+          value: 25,
+          valueLabel: /*#__PURE__*/_react["default"].createElement(_grommet.Box, {
+            border: true
+          }, "25")
+        }))));
+        var document = new DOMParser().parseFromString(html, 'text/html');
+        var css = sheet.getStyleTags();
+        var select = document.querySelector('button[aria-label^="Items per page"]');
+        var value = select.querySelector('div > div > div');
+        var otherValue = document.querySelector('button[aria-label^="Other select"] div > div > div');
+        var valueRules = Array.from(css.matchAll(/([^{}]+)\{([^{}]*)\}/g), function (_ref2) {
+          var selector = _ref2[1],
+            declarations = _ref2[2];
+          return {
+            selector: selector.split('*/').pop().trim(),
+            declarations: declarations
+          };
+        }).filter(function (_ref3) {
+          var selector = _ref3.selector,
+            declarations = _ref3.declarations;
+          return selector.includes('button[aria-haspopup=') && declarations.includes('border:0;');
+        });
+        var ruleFor = function ruleFor(element) {
+          return valueRules.find(function (_ref4) {
+            var selector = _ref4.selector;
+            return element.matches(selector);
+          });
+        };
+        var ownStyles = function ownStyles(element) {
+          return Array.from(element.classList).flatMap(function (className) {
+            return css.match(new RegExp("\\." + className + "\\{[^}]*\\}", 'g')) || [];
+          }).join(' ');
+        };
+        expect(value.textContent).toBe('25');
+        expect(ownStyles(value)).toMatch(/border:solid 1px/);
+        expect(ownStyles(select)).toMatch(/border:(?:solid 1px|1px solid)/);
+        var valueRule = ruleFor(value);
+        expect(valueRule).toBeDefined();
+        expect(valueRule.declarations).toContain("padding-left:" + horizontal + ";");
+        expect(valueRule.declarations).toContain("padding-right:" + horizontal + ";");
+        expect(valueRule.declarations).toContain("padding-top:" + vertical + ";");
+        expect(valueRule.declarations).toContain("padding-bottom:" + vertical + ";");
+        expect(ruleFor(select)).toBeUndefined();
+        expect(ruleFor(otherValue)).toBeUndefined();
+        expect(ownStyles(otherValue)).toMatch(/border:solid 1px/);
+      } finally {
+        sheet.seal();
+      }
+    });
+  });
   describe('Standalone control spacing', function () {
     var render = function render(content) {
       var sheet = new _styledComponents.ServerStyleSheet();
@@ -49,9 +140,9 @@ describe('Structural and Contract Tests', function () {
     var groupItemPadding = "padding:" + _grommet2.components.hpe.formField["default"].medium.input.group.item.paddingY + " " + _grommet2.components.hpe.formField["default"].medium.input.group.item.paddingX;
     var hasItemRule = function hasItemRule(label, css) {
       var rules = Array.from(css.matchAll(/:where\(([^)]+)\)\{(padding:[^;}]+);?\}/g));
-      return rules.some(function (_ref) {
-        var selector = _ref[1],
-          padding = _ref[2];
+      return rules.some(function (_ref5) {
+        var selector = _ref5[1],
+          padding = _ref5[2];
         return label.matches(selector) && padding === groupItemPadding;
       });
     };
@@ -242,9 +333,9 @@ describe('Structural and Contract Tests', function () {
   });
   describe('Control container hover backgrounds', function () {
     var renderControl = function renderControl(Component, formField, disabled, _temp) {
-      var _ref2 = _temp === void 0 ? {} : _temp,
-        focus = _ref2.focus,
-        focusIndicator = _ref2.focusIndicator;
+      var _ref6 = _temp === void 0 ? {} : _temp,
+        focus = _ref6.focus,
+        focusIndicator = _ref6.focusIndicator;
       var sheet = new _styledComponents.ServerStyleSheet();
       var control = /*#__PURE__*/_react["default"].createElement(Component, {
         label: "Option",
@@ -378,9 +469,9 @@ describe('Structural and Contract Tests', function () {
         sheet.seal();
       }
     };
-    var hasBorderOverride = function hasBorderOverride(_ref3, color) {
-      var content = _ref3.content,
-        css = _ref3.css;
+    var hasBorderOverride = function hasBorderOverride(_ref7, color) {
+      var content = _ref7.content,
+        css = _ref7.css;
       return Array.from(content.classList).some(function (name) {
         return css.includes("." + name + "." + name + "{border-color:" + color + ";}");
       });
@@ -436,14 +527,14 @@ describe('Structural and Contract Tests', function () {
         sheet.seal();
       }
     };
-    var trackHoverRule = function trackHoverRule(_ref4) {
-      var document = _ref4.document,
-        css = _ref4.css;
+    var trackHoverRule = function trackHoverRule(_ref8) {
+      var document = _ref8.document,
+        css = _ref8.css;
       var label = document.querySelector('label');
       var track = document.querySelector('input[type="checkbox"] + span');
       label.setAttribute('data-hover', '');
-      return Array.from(css.matchAll(/([^{}]+label:hover input:not\(\[disabled\]\)\s*\+\s*[^{}]+)\{([^{}]*)\}/g)).find(function (_ref5) {
-        var selector = _ref5[1];
+      return Array.from(css.matchAll(/([^{}]+label:hover input:not\(\[disabled\]\)\s*\+\s*[^{}]+)\{([^{}]*)\}/g)).find(function (_ref9) {
+        var selector = _ref9[1];
         return track.matches(selector.replace(/^.*\*\//, '').trim().replace(':hover', '[data-hover]'));
       });
     };

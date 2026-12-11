@@ -1,5 +1,9 @@
+var _templateObject;
+function _taggedTemplateLiteralLoose(e, t) { return t || (t = e.slice(0)), e.raw = t, e; }
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
+import { edgeStyle } from 'grommet/utils';
+import { css } from 'styled-components';
 import { getThemeColor } from './utils';
 export var buildNavigationTheme = function buildNavigationTheme(tokens, context) {
   var _components$hpe$eleme, _components$hpe$eleme2, _components$hpe$eleme3, _components$hpe$eleme4, _components$hpe$eleme5, _components$hpe$eleme6, _components$hpe$eleme7, _components$hpe$eleme8, _components$hpe$eleme9, _components$hpe$eleme0, _components$hpe$eleme1, _components$hpe$eleme10, _components$hpe$eleme11, _components$hpe$eleme12, _components$hpe$eleme13;
@@ -204,6 +208,12 @@ export var buildNavigationTheme = function buildNavigationTheme(tokens, context)
         gap: {
           column: '3xsmall',
           row: 'xsmall'
+        },
+        // PaginationStep spreads global.input onto the Select value Box, but
+        // uses the legacy input.padding rather than input.pad for its padding.
+        extend: function extend(_ref) {
+          var theme = _ref.theme;
+          return css(_templateObject || (_templateObject = _taggedTemplateLiteralLoose(["\n          & button[aria-haspopup='listbox'] > div > div > div {\n            border: 0;\n            ", "\n          }\n        "])), edgeStyle('padding', theme.global.input.pad, true, theme.box.responsiveBreakpoint, theme));
         }
       },
       controls: {
@@ -270,8 +280,8 @@ export var buildNavigationTheme = function buildNavigationTheme(tokens, context)
         border: undefined,
         // padding-bottom ensures the marker is not cut off by subsequent
         // page elements.
-        extend: function extend(_ref) {
-          var theme = _ref.theme;
+        extend: function extend(_ref2) {
+          var theme = _ref2.theme;
           return "\n        padding-bottom: " + large.hpe.borderWidth.medium + ";\n        & button {\n          border-radius: " + large.hpe.radius.xsmall + "; // radius on focus\n        }\n        & button[aria-selected=\"true\"] {\n            position: relative;\n            &::before {\n              display: block;\n              position: absolute;\n              content: '';\n              height: " + large.hpe.borderWidth.medium + ";\n              border-radius: " + large.hpe.radius.full + ";\n              bottom: -" + large.hpe.borderWidth.medium + ";\n              left: 0;\n              right: 0;\n              background: " + getThemeColor('border-selected', theme) + ";\n            }\n        }";
         },
         previousButton: {
@@ -328,8 +338,8 @@ export var buildNavigationTheme = function buildNavigationTheme(tokens, context)
       container: {
         border: false,
         round: 'xsmall',
-        extend: function extend(_ref2) {
-          var theme = _ref2.theme;
+        extend: function extend(_ref3) {
+          var theme = _ref3.theme;
           return "\n        gap: " + (dimensions.edgeSize[large.hpe.spacing['5xsmall']] || large.hpe.spacing['5xsmall']) + ";\n        &:hover {\n          background: " + getThemeColor('background-hover', theme) + ";\n        }";
         }
       },
