@@ -151,7 +151,7 @@ export const buildFeedbackTheme = (tokens, icons) => {
           title: { color: 'text-onUnknown-strong' },
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: { color: 'text' },
           title: { color: 'text-strong' },
         },

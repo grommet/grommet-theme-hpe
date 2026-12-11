@@ -1734,7 +1734,7 @@ exports[`Theme snapshot groups matches feedback snapshot 1`] = `
         "color": "text-onUnknown-strong",
       },
       "toast": {
-        "background": "background-front",
+        "background": "background-surface-floating",
         "message": {
           "color": "text",
         },
@@ -2563,10 +2563,7 @@ exports[`Theme snapshot groups matches global snapshot 1`] = `
         "light": "rgba(0, 0, 0, 0.04)",
       },
       "active-text": "text-strong",
-      "background": {
-        "dark": "#1d1f27",
-        "light": "#ffffff",
-      },
+      "background": "background-surface-base",
       "background-accent-blue-strong": {
         "dark": "#65aef9",
         "light": "#0069e8",
