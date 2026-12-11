@@ -217,6 +217,7 @@ export const buildMiscTheme = (tokens, context) => {
         pad: 'xlarge',
       },
       header: {
+        background: 'background-surface-tone-1',
         pad: { horizontal: 'xlarge', vertical: 'xsmall' },
         title: {
           size: 'large',
@@ -245,6 +246,7 @@ export const buildMiscTheme = (tokens, context) => {
         },
       },
       content: {
+        background: 'background-surface-tone-1',
         round: 'xsmall',
       },
       footer: {
