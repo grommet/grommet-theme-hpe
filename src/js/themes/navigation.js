@@ -1,5 +1,7 @@
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
+import { edgeStyle } from 'grommet/utils';
+import { css } from 'styled-components';
 import { getThemeColor } from './utils';
 
 export const buildNavigationTheme = (tokens, context) => {
@@ -158,6 +160,20 @@ export const buildNavigationTheme = (tokens, context) => {
           column: '3xsmall',
           row: 'xsmall',
         },
+        // PaginationStep spreads global.input onto the Select value Box, but
+        // uses the legacy input.padding rather than input.pad for its padding.
+        extend: ({ theme }) => css`
+          & button[aria-haspopup='listbox'] > div > div > div {
+            border: 0;
+            ${edgeStyle(
+              'padding',
+              theme.global.input.pad,
+              true,
+              theme.box.responsiveBreakpoint,
+              theme,
+            )}
+          }
+        `,
       },
       controls: {
         gap: '5xsmall',
