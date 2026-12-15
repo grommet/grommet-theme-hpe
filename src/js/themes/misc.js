@@ -246,7 +246,7 @@ export const buildMiscTheme = (tokens, context) => {
         },
       },
       content: {
-        background: 'background-surface-tone-1',
+        background: 'transparent',
         round: 'xsmall',
       },
       footer: {
