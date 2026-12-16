@@ -61,13 +61,13 @@ export const DefaultSpacing = {
         />
         <PageSection
           title="Another section"
-          description="Page container spacing separates PageContent sections."
+          description="PageContent spacing separates content sections."
           level={2}
           contained={false}
         />
         <PageSection
           title="Another section"
-          description="Page container spacing separates PageContent sections."
+          description="PageContent spacing separates content sections."
           level={2}
           contained
         />

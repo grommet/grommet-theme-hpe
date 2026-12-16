@@ -55,7 +55,7 @@ describe('Structural and Contract Tests', () => {
       });
 
       ['xsmall', 'small', 'medium', 'large', 'xlarge'].forEach((breakpoint) => {
-        expect(theme.page.wide[breakpoint].gap).toBe('large');
+        expect(theme.page.wide[breakpoint].gap).toBe('xlarge');
       });
 
       expect(theme.pageHeader.pad).toEqual({ top: 'none', bottom: 'none' });

@@ -21,23 +21,23 @@ export const buildLayoutTheme = (tokens) => {
           max: '3xlarge',
         },
         xsmall: {
-          gap: 'large',
+          gap: 'xlarge',
           pad: { horizontal: 'xlarge' },
         },
         small: {
-          gap: 'large',
+          gap: 'xlarge',
           pad: { horizontal: 'xlarge' },
         },
         medium: {
-          gap: 'large',
+          gap: 'xlarge',
           pad: { horizontal: 'medium' },
         },
         large: {
-          gap: 'large',
+          gap: 'xlarge',
           pad: { horizontal: 'xlarge' },
         },
         xlarge: {
-          gap: 'large',
+          gap: 'xlarge',
           pad: { horizontal: 'xlarge' },
         },
       },
