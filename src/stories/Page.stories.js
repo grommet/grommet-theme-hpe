@@ -19,7 +19,7 @@ const PageSection = ({ title, description }) => (
 );
 
 const meta = {
-  title: 'Theme/Layout/Page',
+  title: 'Theme/Page',
   tags: ['autodocs'],
 };
 
