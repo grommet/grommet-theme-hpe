@@ -1,5 +1,14 @@
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
+const contentGap = { gap: 'large' };
+const pageContentSpacing = {
+  xsmall: contentGap,
+  small: contentGap,
+  medium: contentGap,
+  large: contentGap,
+  xlarge: contentGap,
+};
+
 export const buildLayoutTheme = (tokens) => {
   const { global } = tokens;
 
@@ -11,22 +20,35 @@ export const buildLayoutTheme = (tokens) => {
       name: { color: 'text-strong', weight: global.hpe.fontWeight.medium },
     },
     page: {
+      container: {
+        pad: { top: 'large', bottom: '3xlarge' },
+        gap: 'xxlarge',
+      },
       wide: {
         width: {
           min: '336px',
           max: '3xlarge',
         },
-        xsmall: { pad: { horizontal: 'xlarge' } },
+        xsmall: {
+          ...pageContentSpacing.xsmall,
+          pad: { horizontal: 'xlarge' },
+        },
         small: {
+          ...pageContentSpacing.small,
           pad: { horizontal: 'xlarge' },
         },
         medium: {
+          ...pageContentSpacing.medium,
           pad: { horizontal: 'medium' },
         },
         large: {
+          ...pageContentSpacing.large,
           pad: { horizontal: 'xlarge' },
         },
-        xlarge: { pad: { horizontal: 'xlarge' } },
+        xlarge: {
+          ...pageContentSpacing.xlarge,
+          pad: { horizontal: 'xlarge' },
+        },
       },
       narrow: {
         width: {
@@ -65,8 +87,8 @@ export const buildLayoutTheme = (tokens) => {
     },
     pageHeader: {
       pad: {
-        top: 'xlarge',
-        bottom: 'medium',
+        top: 'none',
+        bottom: 'none',
       },
       responsive: {
         actions: {
@@ -80,8 +102,8 @@ export const buildLayoutTheme = (tokens) => {
       size: {
         small: {
           pad: {
-            top: 'medium',
-            bottom: 'xsmall',
+            top: 'none',
+            bottom: 'none',
           },
           subtitle: {
             size: 'small',
@@ -92,8 +114,8 @@ export const buildLayoutTheme = (tokens) => {
         },
         large: {
           pad: {
-            top: '3xlarge',
-            bottom: 'xlarge',
+            top: 'none',
+            bottom: 'none',
           },
           subtitle: {
             size: 'large',

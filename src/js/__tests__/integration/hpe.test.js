@@ -47,6 +47,29 @@ describe('Structural and Contract Tests', () => {
     theme = buildTheme(tokens, { 'v6-backwards-compatibility': false });
   });
 
+  describe('Page spacing', () => {
+    it('separates outer Page and PageContent spacing from PageHeader spacing', () => {
+      expect(theme.page.container).toEqual({
+        pad: { top: 'large', bottom: '3xlarge' },
+        gap: 'xxlarge',
+      });
+
+      ['xsmall', 'small', 'medium', 'large', 'xlarge'].forEach((breakpoint) => {
+        expect(theme.page.wide[breakpoint].gap).toBe('large');
+      });
+
+      expect(theme.pageHeader.pad).toEqual({ top: 'none', bottom: 'none' });
+      expect(theme.pageHeader.size.small.pad).toEqual({
+        top: 'none',
+        bottom: 'none',
+      });
+      expect(theme.pageHeader.size.large.pad).toEqual({
+        top: 'none',
+        bottom: 'none',
+      });
+    });
+  });
+
   describe('Pagination step select', () => {
     it.each([
       { mode: 'light', horizontal: '12px', vertical: '5px' },
