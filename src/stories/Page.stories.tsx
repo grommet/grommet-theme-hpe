@@ -18,7 +18,7 @@ function PageSection({
 }: {
   title: string | undefined;
   description: string;
-  level: number;
+  level: React.ComponentProps<typeof Heading>['level'];
   contained: boolean;
 }) {
   return (
