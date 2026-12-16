@@ -1,5 +1,28 @@
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
+const pageContentBreakpoints = {
+  xsmall: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+  small: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+  medium: {
+    gap: 'xlarge',
+    pad: { horizontal: 'medium' },
+  },
+  large: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+  xlarge: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+};
+
 export const buildLayoutTheme = (tokens) => {
   const { global } = tokens;
 
@@ -16,64 +39,25 @@ export const buildLayoutTheme = (tokens) => {
         gap: 'xlarge',
       },
       wide: {
+        ...pageContentBreakpoints,
         width: {
           min: '336px',
           max: '3xlarge',
         },
-        xsmall: {
-          gap: 'xlarge',
-          pad: { horizontal: 'xlarge' },
-        },
-        small: {
-          gap: 'xlarge',
-          pad: { horizontal: 'xlarge' },
-        },
-        medium: {
-          gap: 'xlarge',
-          pad: { horizontal: 'medium' },
-        },
-        large: {
-          gap: 'xlarge',
-          pad: { horizontal: 'xlarge' },
-        },
-        xlarge: {
-          gap: 'xlarge',
-          pad: { horizontal: 'xlarge' },
-        },
       },
       narrow: {
+        ...pageContentBreakpoints,
         width: {
           min: '336px',
           max: 'xlarge',
         },
-        xsmall: { pad: { horizontal: 'xlarge' } },
-        small: {
-          pad: { horizontal: 'xlarge' },
-        },
-        medium: {
-          pad: { horizontal: 'medium' },
-        },
-        large: {
-          pad: { horizontal: 'xlarge' },
-        },
-        xlarge: { pad: { horizontal: 'xlarge' } },
       },
       full: {
+        ...pageContentBreakpoints,
         width: {
           min: '336px',
           max: '100%',
         },
-        xsmall: { pad: { horizontal: 'xlarge' } },
-        small: {
-          pad: { horizontal: 'xlarge' },
-        },
-        medium: {
-          pad: { horizontal: 'medium' },
-        },
-        large: {
-          pad: { horizontal: 'xlarge' },
-        },
-        xlarge: { pad: { horizontal: 'xlarge' } },
       },
     },
     pageHeader: {

@@ -51,11 +51,15 @@ describe('Structural and Contract Tests', () => {
     it('separates outer Page and PageContent spacing from PageHeader spacing', () => {
       expect(theme.page.container).toEqual({
         pad: { top: 'large', bottom: '3xlarge' },
-        gap: 'xxlarge',
+        gap: 'xlarge',
       });
 
-      ['xsmall', 'small', 'medium', 'large', 'xlarge'].forEach((breakpoint) => {
-        expect(theme.page.wide[breakpoint].gap).toBe('xlarge');
+      ['wide', 'narrow', 'full'].forEach((width) => {
+        ['xsmall', 'small', 'medium', 'large', 'xlarge'].forEach(
+          (breakpoint) => {
+            expect(theme.page[width][breakpoint].gap).toBe('xlarge');
+          },
+        );
       });
 
       expect(theme.pageHeader.pad).toEqual({ top: 'none', bottom: 'none' });
