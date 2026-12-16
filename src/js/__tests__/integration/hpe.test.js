@@ -4,13 +4,16 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server.node';
 import {
+  Box,
   CheckBox,
   CheckBoxGroup,
   Form,
   FormField,
   Grommet,
+  Pagination,
   RadioButton,
   RadioButtonGroup,
+  Select,
   StarRating,
   TextInput,
   ThumbsRating,
@@ -42,6 +45,102 @@ describe('Structural and Contract Tests', () => {
 
   beforeAll(() => {
     theme = buildTheme(tokens, { 'v6-backwards-compatibility': false });
+  });
+
+  describe('Pagination step select', () => {
+    it.each([
+      { mode: 'light', horizontal: '12px', vertical: '5px' },
+      { mode: 'dark', horizontal: '12px', vertical: '5px' },
+      {
+        mode: 'light',
+        horizontal: '17px',
+        vertical: '7px',
+        customPadding: true,
+      },
+    ])(
+      'restores the value spacing without changing other borders ($mode, custom: $customPadding)',
+      ({ mode, horizontal, vertical, customPadding }) => {
+        const sheet = new ServerStyleSheet();
+        try {
+          const currentTheme = customPadding
+            ? {
+                ...theme,
+                global: {
+                  ...theme.global,
+                  input: {
+                    ...theme.global.input,
+                    pad: { horizontal, vertical },
+                  },
+                },
+              }
+            : theme;
+          const html = renderToString(
+            sheet.collectStyles(
+              <Grommet theme={currentTheme} themeMode={mode}>
+                <Pagination numberItems={100} step={25} stepOptions />
+                <Select
+                  aria-label="Other select"
+                  options={[25]}
+                  value={25}
+                  valueLabel={<Box border>25</Box>}
+                />
+              </Grommet>,
+            ),
+          );
+          const document = new DOMParser().parseFromString(html, 'text/html');
+          const css = sheet.getStyleTags();
+          const select = document.querySelector(
+            'button[aria-label^="Items per page"]',
+          );
+          const value = select.querySelector('div > div > div');
+          const otherValue = document.querySelector(
+            'button[aria-label^="Other select"] div > div > div',
+          );
+          const valueRules = Array.from(
+            css.matchAll(/([^{}]+)\{([^{}]*)\}/g),
+            ([, selector, declarations]) => ({
+              selector: selector.split('*/').pop().trim(),
+              declarations,
+            }),
+          ).filter(
+            ({ selector, declarations }) =>
+              selector.includes('button[aria-haspopup=') &&
+              declarations.includes('border:0;'),
+          );
+          const ruleFor = (element) =>
+            valueRules.find(({ selector }) => element.matches(selector));
+          const ownStyles = (element) =>
+            Array.from(element.classList)
+              .flatMap(
+                (className) =>
+                  css.match(new RegExp(`\\.${className}\\{[^}]*\\}`, 'g')) ||
+                  [],
+              )
+              .join(' ');
+
+          expect(value.textContent).toBe('25');
+          expect(ownStyles(value)).toMatch(/border:solid 1px/);
+          expect(ownStyles(select)).toMatch(/border:(?:solid 1px|1px solid)/);
+          const valueRule = ruleFor(value);
+          expect(valueRule).toBeDefined();
+          expect(valueRule.declarations).toContain(
+            `padding-left:${horizontal};`,
+          );
+          expect(valueRule.declarations).toContain(
+            `padding-right:${horizontal};`,
+          );
+          expect(valueRule.declarations).toContain(`padding-top:${vertical};`);
+          expect(valueRule.declarations).toContain(
+            `padding-bottom:${vertical};`,
+          );
+          expect(ruleFor(select)).toBeUndefined();
+          expect(ruleFor(otherValue)).toBeUndefined();
+          expect(ownStyles(otherValue)).toMatch(/border:solid 1px/);
+        } finally {
+          sheet.seal();
+        }
+      },
+    );
   });
 
   describe('Standalone control spacing', () => {

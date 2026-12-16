@@ -13,6 +13,7 @@ import {
   Heading,
   List,
   Menu,
+  Pagination,
   Paragraph,
   Tab,
   Tabs,
@@ -111,4 +112,12 @@ export default meta;
 
 export const Overview = {
   render: Template,
+};
+
+export const PaginationExample = {
+  render: () => (
+    <Box pad="large">
+      <Pagination numberItems={100} stepOptions summary />
+    </Box>
+  ),
 };
