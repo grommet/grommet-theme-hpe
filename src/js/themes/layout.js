@@ -1,5 +1,28 @@
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
+const pageContentBreakpoints = {
+  xsmall: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+  small: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+  medium: {
+    gap: 'xlarge',
+    pad: { horizontal: 'medium' },
+  },
+  large: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+  xlarge: {
+    gap: 'xlarge',
+    pad: { horizontal: 'xlarge' },
+  },
+};
+
 export const buildLayoutTheme = (tokens) => {
   const { global } = tokens;
 
@@ -11,62 +34,36 @@ export const buildLayoutTheme = (tokens) => {
       name: { color: 'text-strong', weight: global.hpe.fontWeight.medium },
     },
     page: {
+      container: {
+        pad: { top: 'large', bottom: '3xlarge' },
+        gap: 'xlarge',
+      },
       wide: {
+        ...pageContentBreakpoints,
         width: {
           min: '336px',
           max: '3xlarge',
         },
-        xsmall: { pad: { horizontal: 'xlarge' } },
-        small: {
-          pad: { horizontal: 'xlarge' },
-        },
-        medium: {
-          pad: { horizontal: 'medium' },
-        },
-        large: {
-          pad: { horizontal: 'xlarge' },
-        },
-        xlarge: { pad: { horizontal: 'xlarge' } },
       },
       narrow: {
+        ...pageContentBreakpoints,
         width: {
           min: '336px',
           max: 'xlarge',
         },
-        xsmall: { pad: { horizontal: 'xlarge' } },
-        small: {
-          pad: { horizontal: 'xlarge' },
-        },
-        medium: {
-          pad: { horizontal: 'medium' },
-        },
-        large: {
-          pad: { horizontal: 'xlarge' },
-        },
-        xlarge: { pad: { horizontal: 'xlarge' } },
       },
       full: {
+        ...pageContentBreakpoints,
         width: {
           min: '336px',
           max: '100%',
         },
-        xsmall: { pad: { horizontal: 'xlarge' } },
-        small: {
-          pad: { horizontal: 'xlarge' },
-        },
-        medium: {
-          pad: { horizontal: 'medium' },
-        },
-        large: {
-          pad: { horizontal: 'xlarge' },
-        },
-        xlarge: { pad: { horizontal: 'xlarge' } },
       },
     },
     pageHeader: {
       pad: {
-        top: 'xlarge',
-        bottom: 'medium',
+        top: 'none',
+        bottom: 'none',
       },
       responsive: {
         actions: {
@@ -80,8 +77,8 @@ export const buildLayoutTheme = (tokens) => {
       size: {
         small: {
           pad: {
-            top: 'medium',
-            bottom: 'xsmall',
+            top: 'none',
+            bottom: 'none',
           },
           subtitle: {
             size: 'small',
@@ -92,8 +89,8 @@ export const buildLayoutTheme = (tokens) => {
         },
         large: {
           pad: {
-            top: '3xlarge',
-            bottom: 'xlarge',
+            top: 'none',
+            bottom: 'none',
           },
           subtitle: {
             size: 'large',
