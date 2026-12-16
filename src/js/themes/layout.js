@@ -13,7 +13,7 @@ export const buildLayoutTheme = (tokens) => {
     page: {
       container: {
         pad: { top: 'large', bottom: '3xlarge' },
-        gap: 'xxlarge',
+        gap: 'xlarge',
       },
       wide: {
         width: {
