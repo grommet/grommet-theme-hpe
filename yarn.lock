@@ -4682,10 +4682,9 @@ grommet-icons@^4.14.0:
   resolved "https://registry.yarnpkg.com/grommet-icons/-/grommet-icons-4.14.0.tgz#115e165c724d21f493b45c66b02f915d26a182b4"
   integrity sha512-Y1XxECsP24nU5y1Xs+Xyz6Q4jduzzMUBOb6Dno9YfxZFgxw1ie3+Wwui04+3I6xf036NQJpEI/O8mfMgBaLWXg==
 
-"grommet@^2.60.0":
-  version "2.60.0"
-  resolved "https://registry.yarnpkg.com/grommet/-/grommet-2.60.0.tgz#8132aaa0019e65d5febed5ddf638285294415d84"
-  integrity sha512-aKnhyG7KErWpOme523ZUZJBb4YNG/gTrJY38VUT6qk8NNKaqyTwrNO3CGYKu7zTVhJ8D0t77gqBUKCzYGa4sIA==
+"grommet@https://github.com/grommet/grommet/tarball/stable":
+  version "2.59.0"
+  resolved "https://github.com/grommet/grommet/tarball/stable#02d5fef284e17c6162d16845d4cdd2b63a6ceb6f"
   dependencies:
     "@emotion/is-prop-valid" "^1.4.0"
     grommet-icons "^4.14.0"
