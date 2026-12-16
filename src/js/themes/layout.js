@@ -1,14 +1,5 @@
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
-const contentGap = { gap: 'large' };
-const pageContentSpacing = {
-  xsmall: contentGap,
-  small: contentGap,
-  medium: contentGap,
-  large: contentGap,
-  xlarge: contentGap,
-};
-
 export const buildLayoutTheme = (tokens) => {
   const { global } = tokens;
 
@@ -30,23 +21,23 @@ export const buildLayoutTheme = (tokens) => {
           max: '3xlarge',
         },
         xsmall: {
-          ...pageContentSpacing.xsmall,
+          gap: 'large',
           pad: { horizontal: 'xlarge' },
         },
         small: {
-          ...pageContentSpacing.small,
+          gap: 'large',
           pad: { horizontal: 'xlarge' },
         },
         medium: {
-          ...pageContentSpacing.medium,
+          gap: 'large',
           pad: { horizontal: 'medium' },
         },
         large: {
-          ...pageContentSpacing.large,
+          gap: 'large',
           pad: { horizontal: 'xlarge' },
         },
         xlarge: {
-          ...pageContentSpacing.xlarge,
+          gap: 'large',
           pad: { horizontal: 'xlarge' },
         },
       },
