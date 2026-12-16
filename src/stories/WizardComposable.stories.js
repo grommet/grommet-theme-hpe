@@ -49,6 +49,7 @@ const Composable = () => {
         showProgress="horizontal"
         steps={steps}
         onComplete={() => setComplete(true)}
+        gap="medium"
       >
         <WizardHeader>
           <Heading level={2} size="xsmall" margin="none">
@@ -56,7 +57,7 @@ const Composable = () => {
           </Heading>
         </WizardHeader>
         <WizardProgress />
-        <WizardContent background="light-3" />
+        <WizardContent background="background-surface-tone-1" />
         <WizardFooter />
       </Wizard>
       {complete && (

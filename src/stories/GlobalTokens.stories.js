@@ -1,14 +1,20 @@
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react';
-import { Box, Heading, Paragraph, Text, ThemeContext } from 'grommet';
+import { Box, Heading, Paragraph, Text, ThemeContext, Grid } from 'grommet';
 
 const ColorSwatches = () => {
   const theme = React.useContext(ThemeContext);
   const palette = [
     'background',
+    'background-default',
     'background-front',
     'background-back',
+    'background-contrast',
+    'background-surface-base',
+    'background-surface-tone-1',
+    'background-surface-tone-2',
+    'background-surface-floating',
     'text',
     'text-strong',
     'border',
@@ -24,7 +30,10 @@ const ColorSwatches = () => {
       <Heading level={3} margin="none">
         Color Tokens
       </Heading>
-      <Box direction="row" wrap gap="small">
+      <Grid
+        columns={{ count: 'fit', size: 'xsmall' }}
+        gap={{ row: 'medium', column: 'small' }}
+      >
         {palette.map((token) => (
           <Box key={token} width="small" round="xsmall" border>
             <Box
@@ -42,7 +51,7 @@ const ColorSwatches = () => {
             </Box>
           </Box>
         ))}
-      </Box>
+      </Grid>
     </Box>
   );
 };
