@@ -210,10 +210,14 @@ export const buildMiscTheme = (tokens, context) => {
       },
     },
     wizard: {
+      container: {
+        background: 'background-surface-base',
+      },
       body: {
         pad: 'xlarge',
       },
       header: {
+        background: 'background-surface-tone-1',
         pad: { horizontal: 'xlarge', vertical: 'xsmall' },
         title: {
           size: 'large',
@@ -242,12 +246,13 @@ export const buildMiscTheme = (tokens, context) => {
         },
       },
       content: {
+        background: 'transparent',
         round: 'xsmall',
       },
       footer: {
         pad: { horizontal: 'xlarge', vertical: 'xsmall' },
         gap: { row: '3xsmall', column: 'xsmall' },
-        background: 'background-front',
+        background: 'background-surface-tone-1',
         button: {
           next: { icon: Right },
           previous: { icon: Left },

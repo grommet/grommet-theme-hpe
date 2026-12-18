@@ -58,7 +58,7 @@ const withTheme = (Story, context) => {
 
   return (
     <Grommet full theme={theme} themeMode={themeMode}>
-      <Box pad="medium" background="background">
+      <Box pad="medium" background="background-surface-base">
         <Story />
       </Box>
     </Grommet>
@@ -97,6 +97,13 @@ export const globalTypes = {
 };
 
 export const parameters = {
+  options: {
+    storySort: (a, b) =>
+      a.title.localeCompare(b.title, undefined, {
+        numeric: true,
+        sensitivity: 'base',
+      }),
+  },
   actions: { argTypesRegex: '^on[A-Z].*' },
   controls: {
     matchers: {
