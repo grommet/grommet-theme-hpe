@@ -256,10 +256,14 @@ var buildMiscTheme = exports.buildMiscTheme = function buildMiscTheme(tokens, co
       }
     },
     wizard: {
+      container: {
+        background: 'background-surface-base'
+      },
       body: {
         pad: 'xlarge'
       },
       header: {
+        background: 'background-surface-tone-1',
         pad: {
           horizontal: 'xlarge',
           vertical: 'xsmall'
@@ -293,6 +297,7 @@ var buildMiscTheme = exports.buildMiscTheme = function buildMiscTheme(tokens, co
         }
       },
       content: {
+        background: 'transparent',
         round: 'xsmall'
       },
       footer: {
@@ -304,7 +309,7 @@ var buildMiscTheme = exports.buildMiscTheme = function buildMiscTheme(tokens, co
           row: '3xsmall',
           column: 'xsmall'
         },
-        background: 'background-front',
+        background: 'background-surface-tone-1',
         button: {
           next: {
             icon: Right

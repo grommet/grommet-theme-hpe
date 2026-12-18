@@ -16,7 +16,7 @@ var buildFeedbackTheme = exports.buildFeedbackTheme = function buildFeedbackThem
     StatusWarning = icons.StatusWarning;
   return {
     layer: {
-      background: 'background-floating',
+      background: 'background-surface-floating',
       border: {
         radius: 'medium',
         intelligentRounding: true
@@ -99,7 +99,7 @@ var buildFeedbackTheme = exports.buildFeedbackTheme = function buildFeedbackThem
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -128,7 +128,7 @@ var buildFeedbackTheme = exports.buildFeedbackTheme = function buildFeedbackThem
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -157,7 +157,7 @@ var buildFeedbackTheme = exports.buildFeedbackTheme = function buildFeedbackThem
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -186,7 +186,7 @@ var buildFeedbackTheme = exports.buildFeedbackTheme = function buildFeedbackThem
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -215,7 +215,7 @@ var buildFeedbackTheme = exports.buildFeedbackTheme = function buildFeedbackThem
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -243,7 +243,7 @@ var buildFeedbackTheme = exports.buildFeedbackTheme = function buildFeedbackThem
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },

@@ -2,8 +2,41 @@
 
 exports.__esModule = true;
 exports.buildLayoutTheme = void 0;
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 // SPDX-FileCopyrightText: © Hewlett Packard Enterprise Development LP
 // SPDX-License-Identifier: Apache-2.0
+var pageContentBreakpoints = {
+  xsmall: {
+    gap: 'xlarge',
+    pad: {
+      horizontal: 'xlarge'
+    }
+  },
+  small: {
+    gap: 'xlarge',
+    pad: {
+      horizontal: 'xlarge'
+    }
+  },
+  medium: {
+    gap: 'xlarge',
+    pad: {
+      horizontal: 'medium'
+    }
+  },
+  large: {
+    gap: 'xlarge',
+    pad: {
+      horizontal: 'xlarge'
+    }
+  },
+  xlarge: {
+    gap: 'xlarge',
+    pad: {
+      horizontal: 'xlarge'
+    }
+  }
+};
 var buildLayoutTheme = exports.buildLayoutTheme = function buildLayoutTheme(tokens) {
   var global = tokens.global;
   return {
@@ -17,104 +50,36 @@ var buildLayoutTheme = exports.buildLayoutTheme = function buildLayoutTheme(toke
       }
     },
     page: {
-      wide: {
+      container: {
+        pad: {
+          top: 'large',
+          bottom: '3xlarge'
+        },
+        gap: 'xlarge'
+      },
+      wide: _extends({}, pageContentBreakpoints, {
         width: {
           min: '336px',
           max: '3xlarge'
-        },
-        xsmall: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        small: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        medium: {
-          pad: {
-            horizontal: 'medium'
-          }
-        },
-        large: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        xlarge: {
-          pad: {
-            horizontal: 'xlarge'
-          }
         }
-      },
-      narrow: {
+      }),
+      narrow: _extends({}, pageContentBreakpoints, {
         width: {
           min: '336px',
           max: 'xlarge'
-        },
-        xsmall: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        small: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        medium: {
-          pad: {
-            horizontal: 'medium'
-          }
-        },
-        large: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        xlarge: {
-          pad: {
-            horizontal: 'xlarge'
-          }
         }
-      },
-      full: {
+      }),
+      full: _extends({}, pageContentBreakpoints, {
         width: {
           min: '336px',
           max: '100%'
-        },
-        xsmall: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        small: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        medium: {
-          pad: {
-            horizontal: 'medium'
-          }
-        },
-        large: {
-          pad: {
-            horizontal: 'xlarge'
-          }
-        },
-        xlarge: {
-          pad: {
-            horizontal: 'xlarge'
-          }
         }
-      }
+      })
     },
     pageHeader: {
       pad: {
-        top: 'xlarge',
-        bottom: 'medium'
+        top: 'none',
+        bottom: 'none'
       },
       responsive: {
         actions: {
@@ -130,8 +95,8 @@ var buildLayoutTheme = exports.buildLayoutTheme = function buildLayoutTheme(toke
       size: {
         small: {
           pad: {
-            top: 'medium',
-            bottom: 'xsmall'
+            top: 'none',
+            bottom: 'none'
           },
           subtitle: {
             size: 'small'
@@ -142,8 +107,8 @@ var buildLayoutTheme = exports.buildLayoutTheme = function buildLayoutTheme(toke
         },
         large: {
           pad: {
-            top: '3xlarge',
-            bottom: 'xlarge'
+            top: 'none',
+            bottom: 'none'
           },
           subtitle: {
             size: 'large'

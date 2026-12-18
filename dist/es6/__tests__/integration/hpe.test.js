@@ -24,6 +24,34 @@ describe('Structural and Contract Tests', function () {
       'v6-backwards-compatibility': false
     });
   });
+  describe('Page spacing', function () {
+    it('separates outer Page and PageContent spacing from PageHeader spacing', function () {
+      expect(theme.page.container).toEqual({
+        pad: {
+          top: 'large',
+          bottom: '3xlarge'
+        },
+        gap: 'xlarge'
+      });
+      ['wide', 'narrow', 'full'].forEach(function (width) {
+        ['xsmall', 'small', 'medium', 'large', 'xlarge'].forEach(function (breakpoint) {
+          expect(theme.page[width][breakpoint].gap).toBe('xlarge');
+        });
+      });
+      expect(theme.pageHeader.pad).toEqual({
+        top: 'none',
+        bottom: 'none'
+      });
+      expect(theme.pageHeader.size.small.pad).toEqual({
+        top: 'none',
+        bottom: 'none'
+      });
+      expect(theme.pageHeader.size.large.pad).toEqual({
+        top: 'none',
+        bottom: 'none'
+      });
+    });
+  });
   describe('Pagination step select', function () {
     it.each([{
       mode: 'light',

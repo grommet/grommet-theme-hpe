@@ -196,7 +196,7 @@ export var buildContentTheme = function buildContentTheme(tokens, context) {
     },
     card: {
       container: {
-        background: 'background-front',
+        background: 'background-surface-tone-1',
         elevation: 'none',
         round: 'medium',
         extend: 'transition: box-shadow 0.3s ease-in-out;'

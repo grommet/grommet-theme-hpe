@@ -95,10 +95,7 @@ var buildColors = exports.buildColors = function buildColors(tokens) {
       dark: dark.hpe.color.background.active,
       light: light.hpe.color.background.active
     },
-    background: {
-      dark: dark.hpe.color.background["default"],
-      light: light.hpe.color.background["default"]
-    },
+    background: 'background-surface-base',
     text: {
       dark: dark.hpe.color.text["default"],
       light: light.hpe.color.text["default"]

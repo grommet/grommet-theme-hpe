@@ -318,7 +318,7 @@ export var buildNavigationTheme = function buildNavigationTheme(tokens, context)
     },
     tip: {
       content: {
-        background: 'background-floating',
+        background: 'background-surface-floating',
         border: {
           color: 'border-weak'
         },

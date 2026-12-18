@@ -12,7 +12,7 @@ export var buildFeedbackTheme = function buildFeedbackTheme(tokens, icons) {
     StatusWarning = icons.StatusWarning;
   return {
     layer: {
-      background: 'background-floating',
+      background: 'background-surface-floating',
       border: {
         radius: 'medium',
         intelligentRounding: true
@@ -95,7 +95,7 @@ export var buildFeedbackTheme = function buildFeedbackTheme(tokens, icons) {
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -124,7 +124,7 @@ export var buildFeedbackTheme = function buildFeedbackTheme(tokens, icons) {
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -153,7 +153,7 @@ export var buildFeedbackTheme = function buildFeedbackTheme(tokens, icons) {
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -182,7 +182,7 @@ export var buildFeedbackTheme = function buildFeedbackTheme(tokens, icons) {
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -211,7 +211,7 @@ export var buildFeedbackTheme = function buildFeedbackTheme(tokens, icons) {
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
@@ -239,7 +239,7 @@ export var buildFeedbackTheme = function buildFeedbackTheme(tokens, icons) {
           }
         },
         toast: {
-          background: 'background-front',
+          background: 'background-surface-floating',
           message: {
             color: 'text'
           },
