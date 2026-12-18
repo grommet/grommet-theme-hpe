@@ -1,5 +1,51 @@
 # grommet-theme-hpe
 
+## 9.0.0
+
+Introduced design tokens supporting the "Landmark Surface aesthetic." Surfaces, a set of four background design tokens for the page, the containers on it, and the layers that float above it.
+
+Surfaces are chosen by role, not by level or color. To learn the model, read [Understanding surfaces](https://design-system.hpe.design/foundation/surfaces). For how to apply it, read [Designing with surfaces](https://design-system.hpe.design/foundation/designing-with-surfaces).
+
+**Why this is a major version**
+
+Adopting surfaces introduces a new aesthetic, materially changing the look and feel of a product. No tokens have been removed or renamed, and no existing color design token changes value.
+
+Vertical layout shifts will occur due to new `pad` and `gap` values specified by Page and PageHeader.
+
+[Migrating from HPE Theme 8.x to 9.x](https://github.com/grommet/grommet-theme-hpe/wiki/Migrating-from-HPE-Theme-8.x-to-9.x)
+
+[Design token versioning](https://design-system.hpe.design/design-tokens/versioning#semantic-versioning) explains how versions are chosen.
+
+### Major Changes
+
+- Updated PageHeader, removing top and bottom pad. Changes ensure PageHeader is responsible only for its content; layout responsbility has been removed.
+- Updated Page to include a `large` top and `3xlarge` bottom pad. Combined with the PageHeader adjustments shift page content upward, allowing more content to render above the fold. Bottom padding ensures content at the bottom of a page has room to breathe, and is no longer crowded flush with the bottom of the browser window.
+
+### Minor Changes
+
+- Updated `hpe-design-tokens` to ^v3.0.0
+
+**Surface background colors**
+
+- Added `background-surface-base`.
+- Added `background-surface-tone-1`.
+- Added `background-surface-tone-2`.
+- Added `background-surface-floating`.
+
+**Components**
+
+- Updated Grommet to provide `background-surface-base` at the application root. Application/page backgrounds are white by default.
+- Updated Card background with `background-surface-tone-1`. Cards are grey by default.
+- Updated Wizard background with `background-surface-base`, WizardFooter with `background-surface-tone-1`.
+- Updated Layer background to use `background-surface-floating`. No visual change.
+- Components with Drop (e.g., Menu, Select, SelectMultiple, Tip, Toast Notifications) backgrounds use `background-surface-floating`. No visual change.
+
+See the [change inventory](https://github.com/grommet/hpe-design-system/issues/6469#issuecomment-5301243833) for design decisions and rationale for each change.
+
+### Patch Changes
+
+- Fixed Pagination, removing extraneous border and restoring the padding around the selected items-per-page value in pagination.
+
 ## 8.3.2
 
 ### Patch Changes
