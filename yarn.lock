@@ -4751,10 +4751,10 @@ homedir-polyfill@^1.0.1:
   dependencies:
     parse-passwd "^1.0.0"
 
-hpe-design-tokens@3.0.0-alpha.13:
-  version "3.0.0-alpha.13"
-  resolved "https://registry.yarnpkg.com/hpe-design-tokens/-/hpe-design-tokens-3.0.0-alpha.13.tgz#a714a179bb3e9d2f00b7e64bdab769ffca08aeb1"
-  integrity sha512-TD/I4ownlOTTFPP+nLF+YQjV2D6I88LjukYlqLare7PmaNfutircpkis/lE0isTI29mzEvp6ZZ4rAHzUsF2O7w==
+hpe-design-tokens@^3.0.0:
+  version "3.0.0"
+  resolved "https://registry.yarnpkg.com/hpe-design-tokens/-/hpe-design-tokens-3.0.0.tgz#ad705eae584788d3d42e2e780a5a6c4440011bcf"
+  integrity sha512-9zvp6ioOy9Ha4LTYW4JLUBD+hBlYUQlT2zlMSwGR1mpzzvbSTcIHjrExovtzr8tz4BcS8PfM42f0V2D9HQE9Uw==
 
 html-encoding-sniffer@^3.0.0:
   version "3.0.0"
