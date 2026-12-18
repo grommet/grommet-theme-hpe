@@ -12,6 +12,8 @@ Adopting surfaces introduces a new aesthetic, materially changing the look and f
 
 Vertical layout shifts will occur due to new `pad` and `gap` values specified by Page and PageHeader.
 
+[Migrating from HPE Theme 8.x to 9.x](https://github.com/grommet/grommet-theme-hpe/wiki/Migrating-from-HPE-Theme-8.x-to-9.x)
+
 [Design token versioning](https://design-system.hpe.design/design-tokens/versioning#semantic-versioning) explains how versions are chosen.
 
 ### Major Changes
